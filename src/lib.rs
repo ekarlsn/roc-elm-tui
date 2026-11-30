@@ -2,16 +2,15 @@
 
 #![allow(improper_ctypes_definitions)]
 
+use core::ptr::NonNull;
 use std::collections::HashMap;
 use std::ffi::{c_char, c_void};
-use std::mem::ManuallyDrop;
-use core::ptr::NonNull;
 use std::io::{Read, Write};
+use std::mem::ManuallyDrop;
 use std::os::fd::AsRawFd;
 use std::sync::{
     atomic::{AtomicBool, Ordering},
-    mpsc,
-    LazyLock,
+    mpsc, LazyLock,
 };
 
 use crossterm::{cursor, terminal, ExecutableCommand};
@@ -363,7 +362,6 @@ fn do_http_request(
     method: &str,
     headers: &[(String, String)],
     body: &[u8],
-    basic_auth: Option<&(String, String)>,
 ) -> HttpRawResult {
     let hyper_method = match method {
         "GET" => hyper::Method::GET,
@@ -385,11 +383,6 @@ fn do_http_request(
         builder = builder.header(name.as_str(), value.as_str());
     }
 
-    if let Some((username, password)) = basic_auth {
-        let credentials = base64_encode(format!("{}:{}", username, password).as_bytes());
-        builder = builder.header("Authorization", format!("Basic {}", credentials));
-    }
-
     let body_bytes = bytes::Bytes::from(body.to_vec());
     let request = match builder.body(http_body_util::Full::new(body_bytes)) {
         Ok(r) => r,
@@ -397,23 +390,6 @@ fn do_http_request(
     };
 
     TOKIO_RUNTIME.block_on(async_http_request(request))
-}
-
-/// Minimal base64 encoder for HTTP Basic auth credentials.
-fn base64_encode(bytes: &[u8]) -> String {
-    const CHARS: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let mut out = String::with_capacity((bytes.len() + 2) / 3 * 4);
-    for chunk in bytes.chunks(3) {
-        let b0 = chunk[0] as u32;
-        let b1 = if chunk.len() > 1 { chunk[1] as u32 } else { 0 };
-        let b2 = if chunk.len() > 2 { chunk[2] as u32 } else { 0 };
-        let combined = (b0 << 16) | (b1 << 8) | b2;
-        out.push(CHARS[((combined >> 18) & 63) as usize] as char);
-        out.push(CHARS[((combined >> 12) & 63) as usize] as char);
-        out.push(if chunk.len() > 1 { CHARS[((combined >> 6) & 63) as usize] as char } else { '=' });
-        out.push(if chunk.len() > 2 { CHARS[(combined & 63) as usize] as char } else { '=' });
-    }
-    out
 }
 
 /// Allocate a Roc list of HttpHeader (`AnonStruct82a96c5d55d63488`) from Rust string pairs.
@@ -560,7 +536,9 @@ pub fn rust_main(_argc: i32, _argv: *const *const c_char) -> std::io::Result<i32
 
         let ctx = make_context();
         let update_result = unsafe { roc_update(ctx, current_model, event) };
-        if let Some(code) = handle_effects(update_result.effects.as_slice(), &mut tcp, &http, &roc_host) {
+        if let Some(code) =
+            handle_effects(update_result.effects.as_slice(), &mut tcp, &http, &roc_host)
+        {
             cleanup_terminal(&mut stdout);
             return Ok(code as i32);
         }
@@ -672,7 +650,7 @@ fn wait_for_next_event(
             } else {
                 let delta_nanos = fire_at - now;
                 let delta_ms = (delta_nanos / 1_000_000).min(i32::MAX as u64) as i32;
-delta_ms
+                delta_ms
             }
         } else {
             -1 // Infinite timeout
@@ -908,21 +886,8 @@ fn handle_effects(
                     .map(|h| (h.name.as_str().to_owned(), h.value.as_str().to_owned()))
                     .collect();
                 let body = payload.request.body.as_slice().to_vec();
-                let basic_auth: Option<(String, String)> =
-                    match payload.request.auth.tag {
-                        BasicOrNoAuthTag::Basic => {
-                            let creds = unsafe {
-                                payload.request.auth.borrow_payload_basic_unchecked()
-                            };
-                            Some((
-                                creds.username.as_str().to_owned(),
-                                creds.password.as_str().to_owned(),
-                            ))
-                        }
-                        BasicOrNoAuthTag::NoAuth => None,
-                    };
 
-                // Release all Roc memory in the request (strings, lists, auth).
+                // Release all Roc memory in the request (strings, lists).
                 // The callback (`on_response`) is NOT released here — we transfer
                 // it to the background thread and eventually to Roc when the
                 // response arrives.
@@ -936,13 +901,7 @@ fn handle_effects(
                 let notify_fd = http.notify_tx;
 
                 std::thread::spawn(move || {
-                    let result = do_http_request(
-                        &url,
-                        &method,
-                        &headers,
-                        &body,
-                        basic_auth.as_ref(),
-                    );
+                    let result = do_http_request(&url, &method, &headers, &body);
                     let _ = tx.send(HttpPendingResponse { callback, result });
                     pipe_notify(notify_fd);
                 });

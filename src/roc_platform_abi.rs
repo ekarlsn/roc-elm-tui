@@ -1227,6 +1227,62 @@ unsafe impl<T> RocRelease<*mut T> for RocBoxSpineRelease<T> {
     }
 }
 
+/// Element type for __AnonStruct_a14cd3b7d5755441
+#[cfg(target_pointer_width = "32")]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct AnonStructA14cd3b7d5755441 {
+    pub body: RocListWith<u8, false>,
+    pub headers: RocList<AnonStruct82a96c5d55d63488>,
+    pub status: u16,
+}
+
+/// Element type for __AnonStruct_a14cd3b7d5755441
+#[cfg(not(target_pointer_width = "32"))]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct AnonStructA14cd3b7d5755441 {
+    pub body: RocListWith<u8, false>,
+    pub headers: RocList<AnonStruct82a96c5d55d63488>,
+    pub status: u16,
+}
+
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::size_of::<AnonStructA14cd3b7d5755441>() == 56, "AnonStructA14cd3b7d5755441 size mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::align_of::<AnonStructA14cd3b7d5755441>() == 8, "AnonStructA14cd3b7d5755441 alignment mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::size_of::<AnonStructA14cd3b7d5755441>() == 28, "AnonStructA14cd3b7d5755441 size mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::align_of::<AnonStructA14cd3b7d5755441>() == 4, "AnonStructA14cd3b7d5755441 alignment mismatch");
+
+/// Element type for __AnonStruct_82a96c5d55d63488
+#[cfg(target_pointer_width = "32")]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct AnonStruct82a96c5d55d63488 {
+    pub name: RocStr,
+    pub value: RocStr,
+}
+
+/// Element type for __AnonStruct_82a96c5d55d63488
+#[cfg(not(target_pointer_width = "32"))]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct AnonStruct82a96c5d55d63488 {
+    pub name: RocStr,
+    pub value: RocStr,
+}
+
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::size_of::<AnonStruct82a96c5d55d63488>() == 48, "AnonStruct82a96c5d55d63488 size mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::align_of::<AnonStruct82a96c5d55d63488>() == 8, "AnonStruct82a96c5d55d63488 alignment mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::size_of::<AnonStruct82a96c5d55d63488>() == 24, "AnonStruct82a96c5d55d63488 size mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::align_of::<AnonStruct82a96c5d55d63488>() == 4, "AnonStruct82a96c5d55d63488 alignment mismatch");
+
 /// Element type for __AnonStruct_9feff2174aec4818
 #[cfg(target_pointer_width = "32")]
 #[repr(C)]
@@ -1256,51 +1312,49 @@ const _: () = assert!(core::mem::size_of::<AnonStruct9feff2174aec4818>() == 112,
 #[cfg(target_pointer_width = "32")]
 const _: () = assert!(core::mem::align_of::<AnonStruct9feff2174aec4818>() == 8, "AnonStruct9feff2174aec4818 alignment mismatch");
 
-/// Element type for __AnonStruct_c34649d65e10d775
+/// Element type for __AnonStruct_6b43aa53c849bcdb
 #[cfg(target_pointer_width = "32")]
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct AnonStructC34649d65e10d775 {
+pub struct AnonStruct6b43aa53c849bcdb {
     pub on_response: RocErasedCallable,
-    pub request: AnonStructA1f11303ee8a2d27,
+    pub request: AnonStructFd681ce87ace6502,
 }
 
-/// Element type for __AnonStruct_c34649d65e10d775
+/// Element type for __AnonStruct_6b43aa53c849bcdb
 #[cfg(not(target_pointer_width = "32"))]
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct AnonStructC34649d65e10d775 {
+pub struct AnonStruct6b43aa53c849bcdb {
     pub on_response: RocErasedCallable,
-    pub request: AnonStructA1f11303ee8a2d27,
+    pub request: AnonStructFd681ce87ace6502,
 }
 
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::size_of::<AnonStructC34649d65e10d775>() == 160, "AnonStructC34649d65e10d775 size mismatch");
+const _: () = assert!(core::mem::size_of::<AnonStruct6b43aa53c849bcdb>() == 104, "AnonStruct6b43aa53c849bcdb size mismatch");
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::align_of::<AnonStructC34649d65e10d775>() == 8, "AnonStructC34649d65e10d775 alignment mismatch");
+const _: () = assert!(core::mem::align_of::<AnonStruct6b43aa53c849bcdb>() == 8, "AnonStruct6b43aa53c849bcdb alignment mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::size_of::<AnonStructC34649d65e10d775>() == 80, "AnonStructC34649d65e10d775 size mismatch");
+const _: () = assert!(core::mem::size_of::<AnonStruct6b43aa53c849bcdb>() == 52, "AnonStruct6b43aa53c849bcdb size mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::align_of::<AnonStructC34649d65e10d775>() == 4, "AnonStructC34649d65e10d775 alignment mismatch");
+const _: () = assert!(core::mem::align_of::<AnonStruct6b43aa53c849bcdb>() == 4, "AnonStruct6b43aa53c849bcdb alignment mismatch");
 
-/// Element type for __AnonStruct_a1f11303ee8a2d27
+/// Element type for __AnonStruct_fd681ce87ace6502
 #[cfg(target_pointer_width = "32")]
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct AnonStructA1f11303ee8a2d27 {
-    pub auth: BasicOrNoAuth,
+pub struct AnonStructFd681ce87ace6502 {
     pub body: RocListWith<u8, false>,
     pub headers: RocList<AnonStruct82a96c5d55d63488>,
     pub method: RocStr,
     pub url: RocStr,
 }
 
-/// Element type for __AnonStruct_a1f11303ee8a2d27
+/// Element type for __AnonStruct_fd681ce87ace6502
 #[cfg(not(target_pointer_width = "32"))]
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct AnonStructA1f11303ee8a2d27 {
-    pub auth: BasicOrNoAuth,
+pub struct AnonStructFd681ce87ace6502 {
     pub body: RocListWith<u8, false>,
     pub headers: RocList<AnonStruct82a96c5d55d63488>,
     pub method: RocStr,
@@ -1308,67 +1362,13 @@ pub struct AnonStructA1f11303ee8a2d27 {
 }
 
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::size_of::<AnonStructA1f11303ee8a2d27>() == 152, "AnonStructA1f11303ee8a2d27 size mismatch");
+const _: () = assert!(core::mem::size_of::<AnonStructFd681ce87ace6502>() == 96, "AnonStructFd681ce87ace6502 size mismatch");
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::align_of::<AnonStructA1f11303ee8a2d27>() == 8, "AnonStructA1f11303ee8a2d27 alignment mismatch");
+const _: () = assert!(core::mem::align_of::<AnonStructFd681ce87ace6502>() == 8, "AnonStructFd681ce87ace6502 alignment mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::size_of::<AnonStructA1f11303ee8a2d27>() == 76, "AnonStructA1f11303ee8a2d27 size mismatch");
+const _: () = assert!(core::mem::size_of::<AnonStructFd681ce87ace6502>() == 48, "AnonStructFd681ce87ace6502 size mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::align_of::<AnonStructA1f11303ee8a2d27>() == 4, "AnonStructA1f11303ee8a2d27 alignment mismatch");
-
-/// Element type for __AnonStruct_281e9bfb43eebe35
-#[cfg(target_pointer_width = "32")]
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub struct AnonStruct281e9bfb43eebe35 {
-    pub password: RocStr,
-    pub username: RocStr,
-}
-
-/// Element type for __AnonStruct_281e9bfb43eebe35
-#[cfg(not(target_pointer_width = "32"))]
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub struct AnonStruct281e9bfb43eebe35 {
-    pub password: RocStr,
-    pub username: RocStr,
-}
-
-#[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::size_of::<AnonStruct281e9bfb43eebe35>() == 48, "AnonStruct281e9bfb43eebe35 size mismatch");
-#[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::align_of::<AnonStruct281e9bfb43eebe35>() == 8, "AnonStruct281e9bfb43eebe35 alignment mismatch");
-#[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::size_of::<AnonStruct281e9bfb43eebe35>() == 24, "AnonStruct281e9bfb43eebe35 size mismatch");
-#[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::align_of::<AnonStruct281e9bfb43eebe35>() == 4, "AnonStruct281e9bfb43eebe35 alignment mismatch");
-
-/// Element type for __AnonStruct_82a96c5d55d63488
-#[cfg(target_pointer_width = "32")]
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub struct AnonStruct82a96c5d55d63488 {
-    pub name: RocStr,
-    pub value: RocStr,
-}
-
-/// Element type for __AnonStruct_82a96c5d55d63488
-#[cfg(not(target_pointer_width = "32"))]
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub struct AnonStruct82a96c5d55d63488 {
-    pub name: RocStr,
-    pub value: RocStr,
-}
-
-#[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::size_of::<AnonStruct82a96c5d55d63488>() == 48, "AnonStruct82a96c5d55d63488 size mismatch");
-#[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::align_of::<AnonStruct82a96c5d55d63488>() == 8, "AnonStruct82a96c5d55d63488 alignment mismatch");
-#[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::size_of::<AnonStruct82a96c5d55d63488>() == 24, "AnonStruct82a96c5d55d63488 size mismatch");
-#[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::align_of::<AnonStruct82a96c5d55d63488>() == 4, "AnonStruct82a96c5d55d63488 alignment mismatch");
+const _: () = assert!(core::mem::align_of::<AnonStructFd681ce87ace6502>() == 4, "AnonStructFd681ce87ace6502 alignment mismatch");
 
 /// Element type for __AnonStruct_3b1714e0f1aad535
 #[cfg(target_pointer_width = "32")]
@@ -1454,11 +1454,11 @@ const _: () = assert!(core::mem::align_of::<AnonStructBba21047290b1d3a>() == 4, 
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct Subscriptions {
-    pub timer: TryType48,
-    pub accept_tcp_connection: TryType22,
-    pub stdin: TryType31,
-    pub tcp_connect: TryType35,
-    pub tcp_receive: TryType31,
+    pub timer: TryType79,
+    pub accept_tcp_connection: TryType53,
+    pub stdin: TryType62,
+    pub tcp_connect: TryType66,
+    pub tcp_receive: TryType62,
 }
 
 /// Element type for Subscriptions
@@ -1466,11 +1466,11 @@ pub struct Subscriptions {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct Subscriptions {
-    pub timer: TryType48,
-    pub accept_tcp_connection: TryType22,
-    pub stdin: TryType31,
-    pub tcp_connect: TryType35,
-    pub tcp_receive: TryType31,
+    pub timer: TryType79,
+    pub accept_tcp_connection: TryType53,
+    pub stdin: TryType62,
+    pub tcp_connect: TryType66,
+    pub tcp_receive: TryType62,
 }
 
 #[cfg(target_pointer_width = "64")]
@@ -1623,822 +1623,6 @@ const _: () = assert!(core::mem::size_of::<TerminalSettings>() == 16, "TerminalS
 #[cfg(target_pointer_width = "32")]
 const _: () = assert!(core::mem::align_of::<TerminalSettings>() == 8, "TerminalSettings alignment mismatch");
 
-/// Element type for __AnonStruct_a14cd3b7d5755441
-#[cfg(target_pointer_width = "32")]
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub struct AnonStructA14cd3b7d5755441 {
-    pub body: RocListWith<u8, false>,
-    pub headers: RocList<AnonStruct82a96c5d55d63488>,
-    pub status: u16,
-}
-
-/// Element type for __AnonStruct_a14cd3b7d5755441
-#[cfg(not(target_pointer_width = "32"))]
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub struct AnonStructA14cd3b7d5755441 {
-    pub body: RocListWith<u8, false>,
-    pub headers: RocList<AnonStruct82a96c5d55d63488>,
-    pub status: u16,
-}
-
-#[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::size_of::<AnonStructA14cd3b7d5755441>() == 56, "AnonStructA14cd3b7d5755441 size mismatch");
-#[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::align_of::<AnonStructA14cd3b7d5755441>() == 8, "AnonStructA14cd3b7d5755441 alignment mismatch");
-#[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::size_of::<AnonStructA14cd3b7d5755441>() == 28, "AnonStructA14cd3b7d5755441 size mismatch");
-#[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::align_of::<AnonStructA14cd3b7d5755441>() == 4, "AnonStructA14cd3b7d5755441 alignment mismatch");
-
-/// Tag discriminant for Effect.
-#[repr(u8)]
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum EffectTag {
-    Exit = 0,
-    HttpSend = 1,
-    Print = 2,
-    TcpSend = 3,
-    WriteToFile = 4,
-}
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub union EffectPayload {
-    pub exit: core::mem::ManuallyDrop<u16>,
-    pub http_send: core::mem::ManuallyDrop<AnonStructC34649d65e10d775>,
-    pub print: core::mem::ManuallyDrop<RocStr>,
-    pub tcp_send: core::mem::ManuallyDrop<AnonStruct3b1714e0f1aad535>,
-    pub write_to_file: core::mem::ManuallyDrop<AnonStructBba21047290b1d3a>,
-}
-
-#[cfg(target_pointer_width = "32")]
-#[repr(align(8))]
-#[derive(Clone, Copy)]
-pub struct EffectPayloadAlignment;
-
-/// Tag union: Effect
-#[cfg(target_pointer_width = "32")]
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub struct Effect {
-    pub _payload_alignment: [EffectPayloadAlignment; 0],
-    pub payload: [u8; 80],
-    pub tag: EffectTag,
-}
-
-/// Tag union: Effect
-#[cfg(not(target_pointer_width = "32"))]
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub struct Effect {
-    pub payload: EffectPayload,
-    pub tag: EffectTag,
-}
-
-impl Effect {
-    /// Borrow the `Exit` payload without creating another owner.
-    ///
-    /// # Safety
-    /// `self.tag` must be `EffectTag::Exit` and the payload must still be initialized.
-    #[cfg(target_pointer_width = "32")]
-    pub unsafe fn borrow_payload_exit_unchecked(&self) -> &u16 {
-        unsafe { &*(&raw const self.payload).cast::<u16>() }
-    }
-
-    /// Borrow the `Exit` payload without creating another owner.
-    ///
-    /// # Safety
-    /// `self.tag` must be `EffectTag::Exit` and the payload must still be initialized.
-    #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn borrow_payload_exit_unchecked(&self) -> &u16 {
-        unsafe { &*(&self.payload.exit as *const core::mem::ManuallyDrop<u16> as *const u16) }
-    }
-
-    /// Move the `Exit` payload out of one owned tag-union shell.
-    ///
-    /// # Safety
-    /// `self.tag` must be `EffectTag::Exit`. After this call, `self` is logically uninitialized and must not be read or destroyed.
-    #[cfg(target_pointer_width = "32")]
-    pub unsafe fn take_payload_exit_unchecked(&mut self) -> u16 {
-        unsafe { core::ptr::read((&raw const self.payload).cast::<u16>()) }
-    }
-
-    /// Move the `Exit` payload out of one owned tag-union shell.
-    ///
-    /// # Safety
-    /// `self.tag` must be `EffectTag::Exit`. After this call, `self` is logically uninitialized and must not be read or destroyed.
-    #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn take_payload_exit_unchecked(&mut self) -> u16 {
-        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.exit) }
-    }
-
-    /// Borrow the `HttpSend` payload without creating another owner.
-    ///
-    /// # Safety
-    /// `self.tag` must be `EffectTag::HttpSend` and the payload must still be initialized.
-    #[cfg(target_pointer_width = "32")]
-    pub unsafe fn borrow_payload_http_send_unchecked(&self) -> &AnonStructC34649d65e10d775 {
-        unsafe { &*(&raw const self.payload).cast::<AnonStructC34649d65e10d775>() }
-    }
-
-    /// Borrow the `HttpSend` payload without creating another owner.
-    ///
-    /// # Safety
-    /// `self.tag` must be `EffectTag::HttpSend` and the payload must still be initialized.
-    #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn borrow_payload_http_send_unchecked(&self) -> &AnonStructC34649d65e10d775 {
-        unsafe { &*(&self.payload.http_send as *const core::mem::ManuallyDrop<AnonStructC34649d65e10d775> as *const AnonStructC34649d65e10d775) }
-    }
-
-    /// Move the `HttpSend` payload out of one owned tag-union shell.
-    ///
-    /// # Safety
-    /// `self.tag` must be `EffectTag::HttpSend`. After this call, `self` is logically uninitialized and must not be read or destroyed.
-    #[cfg(target_pointer_width = "32")]
-    pub unsafe fn take_payload_http_send_unchecked(&mut self) -> AnonStructC34649d65e10d775 {
-        unsafe { core::ptr::read((&raw const self.payload).cast::<AnonStructC34649d65e10d775>()) }
-    }
-
-    /// Move the `HttpSend` payload out of one owned tag-union shell.
-    ///
-    /// # Safety
-    /// `self.tag` must be `EffectTag::HttpSend`. After this call, `self` is logically uninitialized and must not be read or destroyed.
-    #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn take_payload_http_send_unchecked(&mut self) -> AnonStructC34649d65e10d775 {
-        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.http_send) }
-    }
-
-    /// Borrow the `Print` payload without creating another owner.
-    ///
-    /// # Safety
-    /// `self.tag` must be `EffectTag::Print` and the payload must still be initialized.
-    #[cfg(target_pointer_width = "32")]
-    pub unsafe fn borrow_payload_print_unchecked(&self) -> &RocStr {
-        unsafe { &*(&raw const self.payload).cast::<RocStr>() }
-    }
-
-    /// Borrow the `Print` payload without creating another owner.
-    ///
-    /// # Safety
-    /// `self.tag` must be `EffectTag::Print` and the payload must still be initialized.
-    #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn borrow_payload_print_unchecked(&self) -> &RocStr {
-        unsafe { &*(&self.payload.print as *const core::mem::ManuallyDrop<RocStr> as *const RocStr) }
-    }
-
-    /// Move the `Print` payload out of one owned tag-union shell.
-    ///
-    /// # Safety
-    /// `self.tag` must be `EffectTag::Print`. After this call, `self` is logically uninitialized and must not be read or destroyed.
-    #[cfg(target_pointer_width = "32")]
-    pub unsafe fn take_payload_print_unchecked(&mut self) -> RocStr {
-        unsafe { core::ptr::read((&raw const self.payload).cast::<RocStr>()) }
-    }
-
-    /// Move the `Print` payload out of one owned tag-union shell.
-    ///
-    /// # Safety
-    /// `self.tag` must be `EffectTag::Print`. After this call, `self` is logically uninitialized and must not be read or destroyed.
-    #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn take_payload_print_unchecked(&mut self) -> RocStr {
-        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.print) }
-    }
-
-    /// Borrow the `TcpSend` payload without creating another owner.
-    ///
-    /// # Safety
-    /// `self.tag` must be `EffectTag::TcpSend` and the payload must still be initialized.
-    #[cfg(target_pointer_width = "32")]
-    pub unsafe fn borrow_payload_tcp_send_unchecked(&self) -> &AnonStruct3b1714e0f1aad535 {
-        unsafe { &*(&raw const self.payload).cast::<AnonStruct3b1714e0f1aad535>() }
-    }
-
-    /// Borrow the `TcpSend` payload without creating another owner.
-    ///
-    /// # Safety
-    /// `self.tag` must be `EffectTag::TcpSend` and the payload must still be initialized.
-    #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn borrow_payload_tcp_send_unchecked(&self) -> &AnonStruct3b1714e0f1aad535 {
-        unsafe { &*(&self.payload.tcp_send as *const core::mem::ManuallyDrop<AnonStruct3b1714e0f1aad535> as *const AnonStruct3b1714e0f1aad535) }
-    }
-
-    /// Move the `TcpSend` payload out of one owned tag-union shell.
-    ///
-    /// # Safety
-    /// `self.tag` must be `EffectTag::TcpSend`. After this call, `self` is logically uninitialized and must not be read or destroyed.
-    #[cfg(target_pointer_width = "32")]
-    pub unsafe fn take_payload_tcp_send_unchecked(&mut self) -> AnonStruct3b1714e0f1aad535 {
-        unsafe { core::ptr::read((&raw const self.payload).cast::<AnonStruct3b1714e0f1aad535>()) }
-    }
-
-    /// Move the `TcpSend` payload out of one owned tag-union shell.
-    ///
-    /// # Safety
-    /// `self.tag` must be `EffectTag::TcpSend`. After this call, `self` is logically uninitialized and must not be read or destroyed.
-    #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn take_payload_tcp_send_unchecked(&mut self) -> AnonStruct3b1714e0f1aad535 {
-        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.tcp_send) }
-    }
-
-    /// Borrow the `WriteToFile` payload without creating another owner.
-    ///
-    /// # Safety
-    /// `self.tag` must be `EffectTag::WriteToFile` and the payload must still be initialized.
-    #[cfg(target_pointer_width = "32")]
-    pub unsafe fn borrow_payload_write_to_file_unchecked(&self) -> &AnonStructBba21047290b1d3a {
-        unsafe { &*(&raw const self.payload).cast::<AnonStructBba21047290b1d3a>() }
-    }
-
-    /// Borrow the `WriteToFile` payload without creating another owner.
-    ///
-    /// # Safety
-    /// `self.tag` must be `EffectTag::WriteToFile` and the payload must still be initialized.
-    #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn borrow_payload_write_to_file_unchecked(&self) -> &AnonStructBba21047290b1d3a {
-        unsafe { &*(&self.payload.write_to_file as *const core::mem::ManuallyDrop<AnonStructBba21047290b1d3a> as *const AnonStructBba21047290b1d3a) }
-    }
-
-    /// Move the `WriteToFile` payload out of one owned tag-union shell.
-    ///
-    /// # Safety
-    /// `self.tag` must be `EffectTag::WriteToFile`. After this call, `self` is logically uninitialized and must not be read or destroyed.
-    #[cfg(target_pointer_width = "32")]
-    pub unsafe fn take_payload_write_to_file_unchecked(&mut self) -> AnonStructBba21047290b1d3a {
-        unsafe { core::ptr::read((&raw const self.payload).cast::<AnonStructBba21047290b1d3a>()) }
-    }
-
-    /// Move the `WriteToFile` payload out of one owned tag-union shell.
-    ///
-    /// # Safety
-    /// `self.tag` must be `EffectTag::WriteToFile`. After this call, `self` is logically uninitialized and must not be read or destroyed.
-    #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn take_payload_write_to_file_unchecked(&mut self) -> AnonStructBba21047290b1d3a {
-        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.write_to_file) }
-    }
-
-}
-
-#[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::size_of::<Effect>() == 168, "Effect size mismatch");
-#[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::align_of::<Effect>() == 8, "Effect alignment mismatch");
-#[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::offset_of!(Effect, tag) == 160, "Effect tag offset mismatch");
-#[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::size_of::<Effect>() == 88, "Effect size mismatch");
-#[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::align_of::<Effect>() == 8, "Effect alignment mismatch");
-#[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::offset_of!(Effect, tag) == 80, "Effect tag offset mismatch");
-
-/// Tag discriminant for BasicOrNoAuth.
-#[repr(u8)]
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum BasicOrNoAuthTag {
-    Basic = 0,
-    NoAuth = 1,
-}
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub union BasicOrNoAuthPayload {
-    pub basic: core::mem::ManuallyDrop<AnonStruct281e9bfb43eebe35>,
-    pub no_auth: [u8; 0],
-}
-
-#[cfg(target_pointer_width = "32")]
-#[repr(align(4))]
-#[derive(Clone, Copy)]
-pub struct BasicOrNoAuthPayloadAlignment;
-
-/// Tag union: BasicOrNoAuth
-#[cfg(target_pointer_width = "32")]
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub struct BasicOrNoAuth {
-    pub _payload_alignment: [BasicOrNoAuthPayloadAlignment; 0],
-    pub payload: [u8; 24],
-    pub tag: BasicOrNoAuthTag,
-}
-
-/// Tag union: BasicOrNoAuth
-#[cfg(not(target_pointer_width = "32"))]
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub struct BasicOrNoAuth {
-    pub payload: BasicOrNoAuthPayload,
-    pub tag: BasicOrNoAuthTag,
-}
-
-impl BasicOrNoAuth {
-    /// Borrow the `Basic` payload without creating another owner.
-    ///
-    /// # Safety
-    /// `self.tag` must be `BasicOrNoAuthTag::Basic` and the payload must still be initialized.
-    #[cfg(target_pointer_width = "32")]
-    pub unsafe fn borrow_payload_basic_unchecked(&self) -> &AnonStruct281e9bfb43eebe35 {
-        unsafe { &*(&raw const self.payload).cast::<AnonStruct281e9bfb43eebe35>() }
-    }
-
-    /// Borrow the `Basic` payload without creating another owner.
-    ///
-    /// # Safety
-    /// `self.tag` must be `BasicOrNoAuthTag::Basic` and the payload must still be initialized.
-    #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn borrow_payload_basic_unchecked(&self) -> &AnonStruct281e9bfb43eebe35 {
-        unsafe { &*(&self.payload.basic as *const core::mem::ManuallyDrop<AnonStruct281e9bfb43eebe35> as *const AnonStruct281e9bfb43eebe35) }
-    }
-
-    /// Move the `Basic` payload out of one owned tag-union shell.
-    ///
-    /// # Safety
-    /// `self.tag` must be `BasicOrNoAuthTag::Basic`. After this call, `self` is logically uninitialized and must not be read or destroyed.
-    #[cfg(target_pointer_width = "32")]
-    pub unsafe fn take_payload_basic_unchecked(&mut self) -> AnonStruct281e9bfb43eebe35 {
-        unsafe { core::ptr::read((&raw const self.payload).cast::<AnonStruct281e9bfb43eebe35>()) }
-    }
-
-    /// Move the `Basic` payload out of one owned tag-union shell.
-    ///
-    /// # Safety
-    /// `self.tag` must be `BasicOrNoAuthTag::Basic`. After this call, `self` is logically uninitialized and must not be read or destroyed.
-    #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn take_payload_basic_unchecked(&mut self) -> AnonStruct281e9bfb43eebe35 {
-        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.basic) }
-    }
-
-}
-
-#[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::size_of::<BasicOrNoAuth>() == 56, "BasicOrNoAuth size mismatch");
-#[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::align_of::<BasicOrNoAuth>() == 8, "BasicOrNoAuth alignment mismatch");
-#[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::offset_of!(BasicOrNoAuth, tag) == 48, "BasicOrNoAuth tag offset mismatch");
-#[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::size_of::<BasicOrNoAuth>() == 28, "BasicOrNoAuth size mismatch");
-#[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::align_of::<BasicOrNoAuth>() == 4, "BasicOrNoAuth alignment mismatch");
-#[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::offset_of!(BasicOrNoAuth, tag) == 24, "BasicOrNoAuth tag offset mismatch");
-
-/// Tag discriminant for Try.
-#[repr(u8)]
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum TryType22Tag {
-    Err = 0,
-    Ok = 1,
-}
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub union TryType22Payload {
-    pub err: [u8; 0],
-    pub ok: core::mem::ManuallyDrop<AnonStruct180f5b0a00df29b2>,
-}
-
-#[cfg(target_pointer_width = "32")]
-#[repr(align(4))]
-#[derive(Clone, Copy)]
-pub struct TryType22PayloadAlignment;
-
-/// Tag union: Try
-#[cfg(target_pointer_width = "32")]
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub struct TryType22 {
-    pub _payload_alignment: [TryType22PayloadAlignment; 0],
-    pub payload: [u8; 24],
-    pub tag: TryType22Tag,
-}
-
-/// Tag union: Try
-#[cfg(not(target_pointer_width = "32"))]
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub struct TryType22 {
-    pub payload: TryType22Payload,
-    pub tag: TryType22Tag,
-}
-
-impl TryType22 {
-    /// Borrow the `Ok` payload without creating another owner.
-    ///
-    /// # Safety
-    /// `self.tag` must be `TryType22Tag::Ok` and the payload must still be initialized.
-    #[cfg(target_pointer_width = "32")]
-    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &AnonStruct180f5b0a00df29b2 {
-        unsafe { &*(&raw const self.payload).cast::<AnonStruct180f5b0a00df29b2>() }
-    }
-
-    /// Borrow the `Ok` payload without creating another owner.
-    ///
-    /// # Safety
-    /// `self.tag` must be `TryType22Tag::Ok` and the payload must still be initialized.
-    #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &AnonStruct180f5b0a00df29b2 {
-        unsafe { &*(&self.payload.ok as *const core::mem::ManuallyDrop<AnonStruct180f5b0a00df29b2> as *const AnonStruct180f5b0a00df29b2) }
-    }
-
-    /// Move the `Ok` payload out of one owned tag-union shell.
-    ///
-    /// # Safety
-    /// `self.tag` must be `TryType22Tag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
-    #[cfg(target_pointer_width = "32")]
-    pub unsafe fn take_payload_ok_unchecked(&mut self) -> AnonStruct180f5b0a00df29b2 {
-        unsafe { core::ptr::read((&raw const self.payload).cast::<AnonStruct180f5b0a00df29b2>()) }
-    }
-
-    /// Move the `Ok` payload out of one owned tag-union shell.
-    ///
-    /// # Safety
-    /// `self.tag` must be `TryType22Tag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
-    #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn take_payload_ok_unchecked(&mut self) -> AnonStruct180f5b0a00df29b2 {
-        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.ok) }
-    }
-
-}
-
-#[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::size_of::<TryType22>() == 56, "TryType22 size mismatch");
-#[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::align_of::<TryType22>() == 8, "TryType22 alignment mismatch");
-#[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::offset_of!(TryType22, tag) == 48, "TryType22 tag offset mismatch");
-#[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::size_of::<TryType22>() == 28, "TryType22 size mismatch");
-#[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::align_of::<TryType22>() == 4, "TryType22 alignment mismatch");
-#[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::offset_of!(TryType22, tag) == 24, "TryType22 tag offset mismatch");
-
-/// Tag discriminant for Try.
-#[repr(u8)]
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum TryType31Tag {
-    Err = 0,
-    Ok = 1,
-}
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub union TryType31Payload {
-    pub err: [u8; 0],
-    pub ok: core::mem::ManuallyDrop<RocErasedCallable>,
-}
-
-#[cfg(target_pointer_width = "32")]
-#[repr(align(4))]
-#[derive(Clone, Copy)]
-pub struct TryType31PayloadAlignment;
-
-/// Tag union: Try
-#[cfg(target_pointer_width = "32")]
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub struct TryType31 {
-    pub _payload_alignment: [TryType31PayloadAlignment; 0],
-    pub payload: [u8; 4],
-    pub tag: TryType31Tag,
-}
-
-/// Tag union: Try
-#[cfg(not(target_pointer_width = "32"))]
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub struct TryType31 {
-    pub payload: TryType31Payload,
-    pub tag: TryType31Tag,
-}
-
-impl TryType31 {
-    /// Borrow the `Ok` payload without creating another owner.
-    ///
-    /// # Safety
-    /// `self.tag` must be `TryType31Tag::Ok` and the payload must still be initialized.
-    #[cfg(target_pointer_width = "32")]
-    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &RocErasedCallable {
-        unsafe { &*(&raw const self.payload).cast::<RocErasedCallable>() }
-    }
-
-    /// Borrow the `Ok` payload without creating another owner.
-    ///
-    /// # Safety
-    /// `self.tag` must be `TryType31Tag::Ok` and the payload must still be initialized.
-    #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &RocErasedCallable {
-        unsafe { &*(&self.payload.ok as *const core::mem::ManuallyDrop<RocErasedCallable> as *const RocErasedCallable) }
-    }
-
-    /// Move the `Ok` payload out of one owned tag-union shell.
-    ///
-    /// # Safety
-    /// `self.tag` must be `TryType31Tag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
-    #[cfg(target_pointer_width = "32")]
-    pub unsafe fn take_payload_ok_unchecked(&mut self) -> RocErasedCallable {
-        unsafe { core::ptr::read((&raw const self.payload).cast::<RocErasedCallable>()) }
-    }
-
-    /// Move the `Ok` payload out of one owned tag-union shell.
-    ///
-    /// # Safety
-    /// `self.tag` must be `TryType31Tag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
-    #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn take_payload_ok_unchecked(&mut self) -> RocErasedCallable {
-        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.ok) }
-    }
-
-}
-
-#[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::size_of::<TryType31>() == 16, "TryType31 size mismatch");
-#[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::align_of::<TryType31>() == 8, "TryType31 alignment mismatch");
-#[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::offset_of!(TryType31, tag) == 8, "TryType31 tag offset mismatch");
-#[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::size_of::<TryType31>() == 8, "TryType31 size mismatch");
-#[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::align_of::<TryType31>() == 4, "TryType31 alignment mismatch");
-#[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::offset_of!(TryType31, tag) == 4, "TryType31 tag offset mismatch");
-
-/// Tag discriminant for Try.
-#[repr(u8)]
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum TryType35Tag {
-    Err = 0,
-    Ok = 1,
-}
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub union TryType35Payload {
-    pub err: [u8; 0],
-    pub ok: core::mem::ManuallyDrop<AnonStruct4399ce1c7a97b829>,
-}
-
-#[cfg(target_pointer_width = "32")]
-#[repr(align(4))]
-#[derive(Clone, Copy)]
-pub struct TryType35PayloadAlignment;
-
-/// Tag union: Try
-#[cfg(target_pointer_width = "32")]
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub struct TryType35 {
-    pub _payload_alignment: [TryType35PayloadAlignment; 0],
-    pub payload: [u8; 24],
-    pub tag: TryType35Tag,
-}
-
-/// Tag union: Try
-#[cfg(not(target_pointer_width = "32"))]
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub struct TryType35 {
-    pub payload: TryType35Payload,
-    pub tag: TryType35Tag,
-}
-
-impl TryType35 {
-    /// Borrow the `Ok` payload without creating another owner.
-    ///
-    /// # Safety
-    /// `self.tag` must be `TryType35Tag::Ok` and the payload must still be initialized.
-    #[cfg(target_pointer_width = "32")]
-    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &AnonStruct4399ce1c7a97b829 {
-        unsafe { &*(&raw const self.payload).cast::<AnonStruct4399ce1c7a97b829>() }
-    }
-
-    /// Borrow the `Ok` payload without creating another owner.
-    ///
-    /// # Safety
-    /// `self.tag` must be `TryType35Tag::Ok` and the payload must still be initialized.
-    #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &AnonStruct4399ce1c7a97b829 {
-        unsafe { &*(&self.payload.ok as *const core::mem::ManuallyDrop<AnonStruct4399ce1c7a97b829> as *const AnonStruct4399ce1c7a97b829) }
-    }
-
-    /// Move the `Ok` payload out of one owned tag-union shell.
-    ///
-    /// # Safety
-    /// `self.tag` must be `TryType35Tag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
-    #[cfg(target_pointer_width = "32")]
-    pub unsafe fn take_payload_ok_unchecked(&mut self) -> AnonStruct4399ce1c7a97b829 {
-        unsafe { core::ptr::read((&raw const self.payload).cast::<AnonStruct4399ce1c7a97b829>()) }
-    }
-
-    /// Move the `Ok` payload out of one owned tag-union shell.
-    ///
-    /// # Safety
-    /// `self.tag` must be `TryType35Tag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
-    #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn take_payload_ok_unchecked(&mut self) -> AnonStruct4399ce1c7a97b829 {
-        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.ok) }
-    }
-
-}
-
-#[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::size_of::<TryType35>() == 56, "TryType35 size mismatch");
-#[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::align_of::<TryType35>() == 8, "TryType35 alignment mismatch");
-#[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::offset_of!(TryType35, tag) == 48, "TryType35 tag offset mismatch");
-#[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::size_of::<TryType35>() == 28, "TryType35 size mismatch");
-#[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::align_of::<TryType35>() == 4, "TryType35 alignment mismatch");
-#[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::offset_of!(TryType35, tag) == 24, "TryType35 tag offset mismatch");
-
-/// Tag discriminant for Try.
-#[repr(u8)]
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum TryType48Tag {
-    Err = 0,
-    Ok = 1,
-}
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub union TryType48Payload {
-    pub err: [u8; 0],
-    pub ok: core::mem::ManuallyDrop<AnonStruct49e84beb0bd7e48f>,
-}
-
-#[cfg(target_pointer_width = "32")]
-#[repr(align(8))]
-#[derive(Clone, Copy)]
-pub struct TryType48PayloadAlignment;
-
-/// Tag union: Try
-#[cfg(target_pointer_width = "32")]
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub struct TryType48 {
-    pub _payload_alignment: [TryType48PayloadAlignment; 0],
-    pub payload: [u8; 16],
-    pub tag: TryType48Tag,
-}
-
-/// Tag union: Try
-#[cfg(not(target_pointer_width = "32"))]
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub struct TryType48 {
-    pub payload: TryType48Payload,
-    pub tag: TryType48Tag,
-}
-
-impl TryType48 {
-    /// Borrow the `Ok` payload without creating another owner.
-    ///
-    /// # Safety
-    /// `self.tag` must be `TryType48Tag::Ok` and the payload must still be initialized.
-    #[cfg(target_pointer_width = "32")]
-    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &AnonStruct49e84beb0bd7e48f {
-        unsafe { &*(&raw const self.payload).cast::<AnonStruct49e84beb0bd7e48f>() }
-    }
-
-    /// Borrow the `Ok` payload without creating another owner.
-    ///
-    /// # Safety
-    /// `self.tag` must be `TryType48Tag::Ok` and the payload must still be initialized.
-    #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &AnonStruct49e84beb0bd7e48f {
-        unsafe { &*(&self.payload.ok as *const core::mem::ManuallyDrop<AnonStruct49e84beb0bd7e48f> as *const AnonStruct49e84beb0bd7e48f) }
-    }
-
-    /// Move the `Ok` payload out of one owned tag-union shell.
-    ///
-    /// # Safety
-    /// `self.tag` must be `TryType48Tag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
-    #[cfg(target_pointer_width = "32")]
-    pub unsafe fn take_payload_ok_unchecked(&mut self) -> AnonStruct49e84beb0bd7e48f {
-        unsafe { core::ptr::read((&raw const self.payload).cast::<AnonStruct49e84beb0bd7e48f>()) }
-    }
-
-    /// Move the `Ok` payload out of one owned tag-union shell.
-    ///
-    /// # Safety
-    /// `self.tag` must be `TryType48Tag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
-    #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn take_payload_ok_unchecked(&mut self) -> AnonStruct49e84beb0bd7e48f {
-        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.ok) }
-    }
-
-}
-
-#[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::size_of::<TryType48>() == 24, "TryType48 size mismatch");
-#[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::align_of::<TryType48>() == 8, "TryType48 alignment mismatch");
-#[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::offset_of!(TryType48, tag) == 16, "TryType48 tag offset mismatch");
-#[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::size_of::<TryType48>() == 24, "TryType48 size mismatch");
-#[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::align_of::<TryType48>() == 8, "TryType48 alignment mismatch");
-#[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::offset_of!(TryType48, tag) == 16, "TryType48 tag offset mismatch");
-
-/// Tag discriminant for Try.
-#[repr(u8)]
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ViewForHostResultTag {
-    Err = 0,
-    Ok = 1,
-}
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub union ViewForHostResultPayload {
-    pub err: [u8; 0],
-    pub ok: core::mem::ManuallyDrop<RocList<RocStr>>,
-}
-
-#[cfg(target_pointer_width = "32")]
-#[repr(align(4))]
-#[derive(Clone, Copy)]
-pub struct ViewForHostResultPayloadAlignment;
-
-/// Tag union: Try
-#[cfg(target_pointer_width = "32")]
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub struct ViewForHostResult {
-    pub _payload_alignment: [ViewForHostResultPayloadAlignment; 0],
-    pub payload: [u8; 12],
-    pub tag: ViewForHostResultTag,
-}
-
-/// Tag union: Try
-#[cfg(not(target_pointer_width = "32"))]
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub struct ViewForHostResult {
-    pub payload: ViewForHostResultPayload,
-    pub tag: ViewForHostResultTag,
-}
-
-impl ViewForHostResult {
-    /// Borrow the `Ok` payload without creating another owner.
-    ///
-    /// # Safety
-    /// `self.tag` must be `ViewForHostResultTag::Ok` and the payload must still be initialized.
-    #[cfg(target_pointer_width = "32")]
-    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &RocList<RocStr> {
-        unsafe { &*(&raw const self.payload).cast::<RocList<RocStr>>() }
-    }
-
-    /// Borrow the `Ok` payload without creating another owner.
-    ///
-    /// # Safety
-    /// `self.tag` must be `ViewForHostResultTag::Ok` and the payload must still be initialized.
-    #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &RocList<RocStr> {
-        unsafe { &*(&self.payload.ok as *const core::mem::ManuallyDrop<RocList<RocStr>> as *const RocList<RocStr>) }
-    }
-
-    /// Move the `Ok` payload out of one owned tag-union shell.
-    ///
-    /// # Safety
-    /// `self.tag` must be `ViewForHostResultTag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
-    #[cfg(target_pointer_width = "32")]
-    pub unsafe fn take_payload_ok_unchecked(&mut self) -> RocList<RocStr> {
-        unsafe { core::ptr::read((&raw const self.payload).cast::<RocList<RocStr>>()) }
-    }
-
-    /// Move the `Ok` payload out of one owned tag-union shell.
-    ///
-    /// # Safety
-    /// `self.tag` must be `ViewForHostResultTag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
-    #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn take_payload_ok_unchecked(&mut self) -> RocList<RocStr> {
-        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.ok) }
-    }
-
-}
-
-#[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::size_of::<ViewForHostResult>() == 32, "ViewForHostResult size mismatch");
-#[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::align_of::<ViewForHostResult>() == 8, "ViewForHostResult alignment mismatch");
-#[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::offset_of!(ViewForHostResult, tag) == 24, "ViewForHostResult tag offset mismatch");
-#[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::size_of::<ViewForHostResult>() == 16, "ViewForHostResult size mismatch");
-#[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::align_of::<ViewForHostResult>() == 4, "ViewForHostResult alignment mismatch");
-#[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::offset_of!(ViewForHostResult, tag) == 12, "ViewForHostResult tag offset mismatch");
-
 /// Tag discriminant for NetworkErrorOrResponse.
 #[repr(u8)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -2566,50 +1750,856 @@ const _: () = assert!(core::mem::align_of::<NetworkErrorOrResponse>() == 4, "Net
 #[cfg(target_pointer_width = "32")]
 const _: () = assert!(core::mem::offset_of!(NetworkErrorOrResponse, tag) == 28, "NetworkErrorOrResponse tag offset mismatch");
 
+/// Tag discriminant for Effect.
+#[repr(u8)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EffectTag {
+    Exit = 0,
+    HttpSend = 1,
+    Print = 2,
+    TcpSend = 3,
+    WriteToFile = 4,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub union EffectPayload {
+    pub exit: core::mem::ManuallyDrop<u16>,
+    pub http_send: core::mem::ManuallyDrop<AnonStruct6b43aa53c849bcdb>,
+    pub print: core::mem::ManuallyDrop<RocStr>,
+    pub tcp_send: core::mem::ManuallyDrop<AnonStruct3b1714e0f1aad535>,
+    pub write_to_file: core::mem::ManuallyDrop<AnonStructBba21047290b1d3a>,
+}
+
+#[cfg(target_pointer_width = "32")]
+#[repr(align(8))]
+#[derive(Clone, Copy)]
+pub struct EffectPayloadAlignment;
+
+/// Tag union: Effect
+#[cfg(target_pointer_width = "32")]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct Effect {
+    pub _payload_alignment: [EffectPayloadAlignment; 0],
+    pub payload: [u8; 52],
+    pub tag: EffectTag,
+}
+
+/// Tag union: Effect
+#[cfg(not(target_pointer_width = "32"))]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct Effect {
+    pub payload: EffectPayload,
+    pub tag: EffectTag,
+}
+
+impl Effect {
+    /// Borrow the `Exit` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `EffectTag::Exit` and the payload must still be initialized.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn borrow_payload_exit_unchecked(&self) -> &u16 {
+        unsafe { &*(&raw const self.payload).cast::<u16>() }
+    }
+
+    /// Borrow the `Exit` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `EffectTag::Exit` and the payload must still be initialized.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn borrow_payload_exit_unchecked(&self) -> &u16 {
+        unsafe { &*(&self.payload.exit as *const core::mem::ManuallyDrop<u16> as *const u16) }
+    }
+
+    /// Move the `Exit` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `EffectTag::Exit`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn take_payload_exit_unchecked(&mut self) -> u16 {
+        unsafe { core::ptr::read((&raw const self.payload).cast::<u16>()) }
+    }
+
+    /// Move the `Exit` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `EffectTag::Exit`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn take_payload_exit_unchecked(&mut self) -> u16 {
+        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.exit) }
+    }
+
+    /// Borrow the `HttpSend` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `EffectTag::HttpSend` and the payload must still be initialized.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn borrow_payload_http_send_unchecked(&self) -> &AnonStruct6b43aa53c849bcdb {
+        unsafe { &*(&raw const self.payload).cast::<AnonStruct6b43aa53c849bcdb>() }
+    }
+
+    /// Borrow the `HttpSend` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `EffectTag::HttpSend` and the payload must still be initialized.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn borrow_payload_http_send_unchecked(&self) -> &AnonStruct6b43aa53c849bcdb {
+        unsafe { &*(&self.payload.http_send as *const core::mem::ManuallyDrop<AnonStruct6b43aa53c849bcdb> as *const AnonStruct6b43aa53c849bcdb) }
+    }
+
+    /// Move the `HttpSend` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `EffectTag::HttpSend`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn take_payload_http_send_unchecked(&mut self) -> AnonStruct6b43aa53c849bcdb {
+        unsafe { core::ptr::read((&raw const self.payload).cast::<AnonStruct6b43aa53c849bcdb>()) }
+    }
+
+    /// Move the `HttpSend` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `EffectTag::HttpSend`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn take_payload_http_send_unchecked(&mut self) -> AnonStruct6b43aa53c849bcdb {
+        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.http_send) }
+    }
+
+    /// Borrow the `Print` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `EffectTag::Print` and the payload must still be initialized.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn borrow_payload_print_unchecked(&self) -> &RocStr {
+        unsafe { &*(&raw const self.payload).cast::<RocStr>() }
+    }
+
+    /// Borrow the `Print` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `EffectTag::Print` and the payload must still be initialized.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn borrow_payload_print_unchecked(&self) -> &RocStr {
+        unsafe { &*(&self.payload.print as *const core::mem::ManuallyDrop<RocStr> as *const RocStr) }
+    }
+
+    /// Move the `Print` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `EffectTag::Print`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn take_payload_print_unchecked(&mut self) -> RocStr {
+        unsafe { core::ptr::read((&raw const self.payload).cast::<RocStr>()) }
+    }
+
+    /// Move the `Print` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `EffectTag::Print`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn take_payload_print_unchecked(&mut self) -> RocStr {
+        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.print) }
+    }
+
+    /// Borrow the `TcpSend` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `EffectTag::TcpSend` and the payload must still be initialized.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn borrow_payload_tcp_send_unchecked(&self) -> &AnonStruct3b1714e0f1aad535 {
+        unsafe { &*(&raw const self.payload).cast::<AnonStruct3b1714e0f1aad535>() }
+    }
+
+    /// Borrow the `TcpSend` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `EffectTag::TcpSend` and the payload must still be initialized.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn borrow_payload_tcp_send_unchecked(&self) -> &AnonStruct3b1714e0f1aad535 {
+        unsafe { &*(&self.payload.tcp_send as *const core::mem::ManuallyDrop<AnonStruct3b1714e0f1aad535> as *const AnonStruct3b1714e0f1aad535) }
+    }
+
+    /// Move the `TcpSend` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `EffectTag::TcpSend`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn take_payload_tcp_send_unchecked(&mut self) -> AnonStruct3b1714e0f1aad535 {
+        unsafe { core::ptr::read((&raw const self.payload).cast::<AnonStruct3b1714e0f1aad535>()) }
+    }
+
+    /// Move the `TcpSend` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `EffectTag::TcpSend`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn take_payload_tcp_send_unchecked(&mut self) -> AnonStruct3b1714e0f1aad535 {
+        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.tcp_send) }
+    }
+
+    /// Borrow the `WriteToFile` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `EffectTag::WriteToFile` and the payload must still be initialized.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn borrow_payload_write_to_file_unchecked(&self) -> &AnonStructBba21047290b1d3a {
+        unsafe { &*(&raw const self.payload).cast::<AnonStructBba21047290b1d3a>() }
+    }
+
+    /// Borrow the `WriteToFile` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `EffectTag::WriteToFile` and the payload must still be initialized.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn borrow_payload_write_to_file_unchecked(&self) -> &AnonStructBba21047290b1d3a {
+        unsafe { &*(&self.payload.write_to_file as *const core::mem::ManuallyDrop<AnonStructBba21047290b1d3a> as *const AnonStructBba21047290b1d3a) }
+    }
+
+    /// Move the `WriteToFile` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `EffectTag::WriteToFile`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn take_payload_write_to_file_unchecked(&mut self) -> AnonStructBba21047290b1d3a {
+        unsafe { core::ptr::read((&raw const self.payload).cast::<AnonStructBba21047290b1d3a>()) }
+    }
+
+    /// Move the `WriteToFile` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `EffectTag::WriteToFile`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn take_payload_write_to_file_unchecked(&mut self) -> AnonStructBba21047290b1d3a {
+        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.write_to_file) }
+    }
+
+}
+
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::size_of::<Effect>() == 112, "Effect size mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::align_of::<Effect>() == 8, "Effect alignment mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::offset_of!(Effect, tag) == 104, "Effect tag offset mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::size_of::<Effect>() == 56, "Effect size mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::align_of::<Effect>() == 8, "Effect alignment mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::offset_of!(Effect, tag) == 52, "Effect tag offset mismatch");
+
+/// Tag discriminant for Try.
+#[repr(u8)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TryType53Tag {
+    Err = 0,
+    Ok = 1,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub union TryType53Payload {
+    pub err: [u8; 0],
+    pub ok: core::mem::ManuallyDrop<AnonStruct180f5b0a00df29b2>,
+}
+
+#[cfg(target_pointer_width = "32")]
+#[repr(align(4))]
+#[derive(Clone, Copy)]
+pub struct TryType53PayloadAlignment;
+
+/// Tag union: Try
+#[cfg(target_pointer_width = "32")]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct TryType53 {
+    pub _payload_alignment: [TryType53PayloadAlignment; 0],
+    pub payload: [u8; 24],
+    pub tag: TryType53Tag,
+}
+
+/// Tag union: Try
+#[cfg(not(target_pointer_width = "32"))]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct TryType53 {
+    pub payload: TryType53Payload,
+    pub tag: TryType53Tag,
+}
+
+impl TryType53 {
+    /// Borrow the `Ok` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `TryType53Tag::Ok` and the payload must still be initialized.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &AnonStruct180f5b0a00df29b2 {
+        unsafe { &*(&raw const self.payload).cast::<AnonStruct180f5b0a00df29b2>() }
+    }
+
+    /// Borrow the `Ok` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `TryType53Tag::Ok` and the payload must still be initialized.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &AnonStruct180f5b0a00df29b2 {
+        unsafe { &*(&self.payload.ok as *const core::mem::ManuallyDrop<AnonStruct180f5b0a00df29b2> as *const AnonStruct180f5b0a00df29b2) }
+    }
+
+    /// Move the `Ok` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `TryType53Tag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn take_payload_ok_unchecked(&mut self) -> AnonStruct180f5b0a00df29b2 {
+        unsafe { core::ptr::read((&raw const self.payload).cast::<AnonStruct180f5b0a00df29b2>()) }
+    }
+
+    /// Move the `Ok` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `TryType53Tag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn take_payload_ok_unchecked(&mut self) -> AnonStruct180f5b0a00df29b2 {
+        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.ok) }
+    }
+
+}
+
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::size_of::<TryType53>() == 56, "TryType53 size mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::align_of::<TryType53>() == 8, "TryType53 alignment mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::offset_of!(TryType53, tag) == 48, "TryType53 tag offset mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::size_of::<TryType53>() == 28, "TryType53 size mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::align_of::<TryType53>() == 4, "TryType53 alignment mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::offset_of!(TryType53, tag) == 24, "TryType53 tag offset mismatch");
+
+/// Tag discriminant for Try.
+#[repr(u8)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TryType62Tag {
+    Err = 0,
+    Ok = 1,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub union TryType62Payload {
+    pub err: [u8; 0],
+    pub ok: core::mem::ManuallyDrop<RocErasedCallable>,
+}
+
+#[cfg(target_pointer_width = "32")]
+#[repr(align(4))]
+#[derive(Clone, Copy)]
+pub struct TryType62PayloadAlignment;
+
+/// Tag union: Try
+#[cfg(target_pointer_width = "32")]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct TryType62 {
+    pub _payload_alignment: [TryType62PayloadAlignment; 0],
+    pub payload: [u8; 4],
+    pub tag: TryType62Tag,
+}
+
+/// Tag union: Try
+#[cfg(not(target_pointer_width = "32"))]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct TryType62 {
+    pub payload: TryType62Payload,
+    pub tag: TryType62Tag,
+}
+
+impl TryType62 {
+    /// Borrow the `Ok` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `TryType62Tag::Ok` and the payload must still be initialized.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &RocErasedCallable {
+        unsafe { &*(&raw const self.payload).cast::<RocErasedCallable>() }
+    }
+
+    /// Borrow the `Ok` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `TryType62Tag::Ok` and the payload must still be initialized.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &RocErasedCallable {
+        unsafe { &*(&self.payload.ok as *const core::mem::ManuallyDrop<RocErasedCallable> as *const RocErasedCallable) }
+    }
+
+    /// Move the `Ok` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `TryType62Tag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn take_payload_ok_unchecked(&mut self) -> RocErasedCallable {
+        unsafe { core::ptr::read((&raw const self.payload).cast::<RocErasedCallable>()) }
+    }
+
+    /// Move the `Ok` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `TryType62Tag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn take_payload_ok_unchecked(&mut self) -> RocErasedCallable {
+        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.ok) }
+    }
+
+}
+
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::size_of::<TryType62>() == 16, "TryType62 size mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::align_of::<TryType62>() == 8, "TryType62 alignment mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::offset_of!(TryType62, tag) == 8, "TryType62 tag offset mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::size_of::<TryType62>() == 8, "TryType62 size mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::align_of::<TryType62>() == 4, "TryType62 alignment mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::offset_of!(TryType62, tag) == 4, "TryType62 tag offset mismatch");
+
+/// Tag discriminant for Try.
+#[repr(u8)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TryType66Tag {
+    Err = 0,
+    Ok = 1,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub union TryType66Payload {
+    pub err: [u8; 0],
+    pub ok: core::mem::ManuallyDrop<AnonStruct4399ce1c7a97b829>,
+}
+
+#[cfg(target_pointer_width = "32")]
+#[repr(align(4))]
+#[derive(Clone, Copy)]
+pub struct TryType66PayloadAlignment;
+
+/// Tag union: Try
+#[cfg(target_pointer_width = "32")]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct TryType66 {
+    pub _payload_alignment: [TryType66PayloadAlignment; 0],
+    pub payload: [u8; 24],
+    pub tag: TryType66Tag,
+}
+
+/// Tag union: Try
+#[cfg(not(target_pointer_width = "32"))]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct TryType66 {
+    pub payload: TryType66Payload,
+    pub tag: TryType66Tag,
+}
+
+impl TryType66 {
+    /// Borrow the `Ok` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `TryType66Tag::Ok` and the payload must still be initialized.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &AnonStruct4399ce1c7a97b829 {
+        unsafe { &*(&raw const self.payload).cast::<AnonStruct4399ce1c7a97b829>() }
+    }
+
+    /// Borrow the `Ok` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `TryType66Tag::Ok` and the payload must still be initialized.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &AnonStruct4399ce1c7a97b829 {
+        unsafe { &*(&self.payload.ok as *const core::mem::ManuallyDrop<AnonStruct4399ce1c7a97b829> as *const AnonStruct4399ce1c7a97b829) }
+    }
+
+    /// Move the `Ok` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `TryType66Tag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn take_payload_ok_unchecked(&mut self) -> AnonStruct4399ce1c7a97b829 {
+        unsafe { core::ptr::read((&raw const self.payload).cast::<AnonStruct4399ce1c7a97b829>()) }
+    }
+
+    /// Move the `Ok` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `TryType66Tag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn take_payload_ok_unchecked(&mut self) -> AnonStruct4399ce1c7a97b829 {
+        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.ok) }
+    }
+
+}
+
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::size_of::<TryType66>() == 56, "TryType66 size mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::align_of::<TryType66>() == 8, "TryType66 alignment mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::offset_of!(TryType66, tag) == 48, "TryType66 tag offset mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::size_of::<TryType66>() == 28, "TryType66 size mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::align_of::<TryType66>() == 4, "TryType66 alignment mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::offset_of!(TryType66, tag) == 24, "TryType66 tag offset mismatch");
+
+/// Tag discriminant for Try.
+#[repr(u8)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TryType79Tag {
+    Err = 0,
+    Ok = 1,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub union TryType79Payload {
+    pub err: [u8; 0],
+    pub ok: core::mem::ManuallyDrop<AnonStruct49e84beb0bd7e48f>,
+}
+
+#[cfg(target_pointer_width = "32")]
+#[repr(align(8))]
+#[derive(Clone, Copy)]
+pub struct TryType79PayloadAlignment;
+
+/// Tag union: Try
+#[cfg(target_pointer_width = "32")]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct TryType79 {
+    pub _payload_alignment: [TryType79PayloadAlignment; 0],
+    pub payload: [u8; 16],
+    pub tag: TryType79Tag,
+}
+
+/// Tag union: Try
+#[cfg(not(target_pointer_width = "32"))]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct TryType79 {
+    pub payload: TryType79Payload,
+    pub tag: TryType79Tag,
+}
+
+impl TryType79 {
+    /// Borrow the `Ok` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `TryType79Tag::Ok` and the payload must still be initialized.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &AnonStruct49e84beb0bd7e48f {
+        unsafe { &*(&raw const self.payload).cast::<AnonStruct49e84beb0bd7e48f>() }
+    }
+
+    /// Borrow the `Ok` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `TryType79Tag::Ok` and the payload must still be initialized.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &AnonStruct49e84beb0bd7e48f {
+        unsafe { &*(&self.payload.ok as *const core::mem::ManuallyDrop<AnonStruct49e84beb0bd7e48f> as *const AnonStruct49e84beb0bd7e48f) }
+    }
+
+    /// Move the `Ok` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `TryType79Tag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn take_payload_ok_unchecked(&mut self) -> AnonStruct49e84beb0bd7e48f {
+        unsafe { core::ptr::read((&raw const self.payload).cast::<AnonStruct49e84beb0bd7e48f>()) }
+    }
+
+    /// Move the `Ok` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `TryType79Tag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn take_payload_ok_unchecked(&mut self) -> AnonStruct49e84beb0bd7e48f {
+        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.ok) }
+    }
+
+}
+
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::size_of::<TryType79>() == 24, "TryType79 size mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::align_of::<TryType79>() == 8, "TryType79 alignment mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::offset_of!(TryType79, tag) == 16, "TryType79 tag offset mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::size_of::<TryType79>() == 24, "TryType79 size mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::align_of::<TryType79>() == 8, "TryType79 alignment mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::offset_of!(TryType79, tag) == 16, "TryType79 tag offset mismatch");
+
+/// Tag discriminant for Try.
+#[repr(u8)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ViewForHostResultTag {
+    Err = 0,
+    Ok = 1,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub union ViewForHostResultPayload {
+    pub err: [u8; 0],
+    pub ok: core::mem::ManuallyDrop<RocList<RocStr>>,
+}
+
+#[cfg(target_pointer_width = "32")]
+#[repr(align(4))]
+#[derive(Clone, Copy)]
+pub struct ViewForHostResultPayloadAlignment;
+
+/// Tag union: Try
+#[cfg(target_pointer_width = "32")]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct ViewForHostResult {
+    pub _payload_alignment: [ViewForHostResultPayloadAlignment; 0],
+    pub payload: [u8; 12],
+    pub tag: ViewForHostResultTag,
+}
+
+/// Tag union: Try
+#[cfg(not(target_pointer_width = "32"))]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct ViewForHostResult {
+    pub payload: ViewForHostResultPayload,
+    pub tag: ViewForHostResultTag,
+}
+
+impl ViewForHostResult {
+    /// Borrow the `Ok` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `ViewForHostResultTag::Ok` and the payload must still be initialized.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &RocList<RocStr> {
+        unsafe { &*(&raw const self.payload).cast::<RocList<RocStr>>() }
+    }
+
+    /// Borrow the `Ok` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `ViewForHostResultTag::Ok` and the payload must still be initialized.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &RocList<RocStr> {
+        unsafe { &*(&self.payload.ok as *const core::mem::ManuallyDrop<RocList<RocStr>> as *const RocList<RocStr>) }
+    }
+
+    /// Move the `Ok` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `ViewForHostResultTag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn take_payload_ok_unchecked(&mut self) -> RocList<RocStr> {
+        unsafe { core::ptr::read((&raw const self.payload).cast::<RocList<RocStr>>()) }
+    }
+
+    /// Move the `Ok` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `ViewForHostResultTag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn take_payload_ok_unchecked(&mut self) -> RocList<RocStr> {
+        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.ok) }
+    }
+
+}
+
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::size_of::<ViewForHostResult>() == 32, "ViewForHostResult size mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::align_of::<ViewForHostResult>() == 8, "ViewForHostResult alignment mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::offset_of!(ViewForHostResult, tag) == 24, "ViewForHostResult tag offset mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::size_of::<ViewForHostResult>() == 16, "ViewForHostResult size mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::align_of::<ViewForHostResult>() == 4, "ViewForHostResult alignment mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::offset_of!(ViewForHostResult, tag) == 12, "ViewForHostResult tag offset mismatch");
+
 // Platform Type Aliases
 
+pub type NetworkErrorOrResponseResponse = AnonStructA14cd3b7d5755441;
+pub type NetworkErrorOrResponseResponseHeaders = AnonStruct82a96c5d55d63488;
 pub type InitForHost = AnonStruct9feff2174aec4818;
-pub type SubscriptionsTimerResult = TryType48;
-pub type SubscriptionsTimerResultPayload = TryType48Payload;
-pub type SubscriptionsTimerResultTag = TryType48Tag;
+pub type SubscriptionsTimerResult = TryType79;
+pub type SubscriptionsTimerResultPayload = TryType79Payload;
+pub type SubscriptionsTimerResultTag = TryType79Tag;
 pub type SubscriptionsTimerOk = AnonStruct49e84beb0bd7e48f;
-pub type SubscriptionsAcceptTcpConnectionResult = TryType22;
-pub type SubscriptionsAcceptTcpConnectionResultPayload = TryType22Payload;
-pub type SubscriptionsAcceptTcpConnectionResultTag = TryType22Tag;
+pub type SubscriptionsAcceptTcpConnectionResult = TryType53;
+pub type SubscriptionsAcceptTcpConnectionResultPayload = TryType53Payload;
+pub type SubscriptionsAcceptTcpConnectionResultTag = TryType53Tag;
 pub type SubscriptionsAcceptTcpConnectionOk = AnonStruct180f5b0a00df29b2;
-pub type SubscriptionsStdinResult = TryType31;
-pub type SubscriptionsStdinResultPayload = TryType31Payload;
-pub type SubscriptionsStdinResultTag = TryType31Tag;
-pub type SubscriptionsTcpConnectResult = TryType35;
-pub type SubscriptionsTcpConnectResultPayload = TryType35Payload;
-pub type SubscriptionsTcpConnectResultTag = TryType35Tag;
+pub type SubscriptionsStdinResult = TryType62;
+pub type SubscriptionsStdinResultPayload = TryType62Payload;
+pub type SubscriptionsStdinResultTag = TryType62Tag;
+pub type SubscriptionsTcpConnectResult = TryType66;
+pub type SubscriptionsTcpConnectResultPayload = TryType66Payload;
+pub type SubscriptionsTcpConnectResultTag = TryType66Tag;
 pub type SubscriptionsTcpConnectOk = AnonStruct4399ce1c7a97b829;
-pub type SubscriptionsTcpReceiveResult = TryType31;
-pub type SubscriptionsTcpReceiveResultPayload = TryType31Payload;
-pub type SubscriptionsTcpReceiveResultTag = TryType31Tag;
+pub type SubscriptionsTcpReceiveResult = TryType62;
+pub type SubscriptionsTcpReceiveResultPayload = TryType62Payload;
+pub type SubscriptionsTcpReceiveResultTag = TryType62Tag;
 pub type InitForHostEffects = Effect;
 pub type InitForHostEffectsPayload = EffectPayload;
 pub type InitForHostEffectsTag = EffectTag;
-pub type InitForHostEffectsHttpSend = AnonStructC34649d65e10d775;
+pub type InitForHostEffectsHttpSend = AnonStruct6b43aa53c849bcdb;
 pub type InitForHostEffectsTcpSend = AnonStruct3b1714e0f1aad535;
 pub type InitForHostEffectsWriteToFile = AnonStructBba21047290b1d3a;
-pub type EffectHttpSend = AnonStructC34649d65e10d775;
+pub type EffectHttpSend = AnonStruct6b43aa53c849bcdb;
 pub type EffectTcpSend = AnonStruct3b1714e0f1aad535;
 pub type EffectWriteToFile = AnonStructBba21047290b1d3a;
-pub type EffectHttpSendRequest = AnonStructA1f11303ee8a2d27;
-pub type BasicOrNoAuthBasic = AnonStruct281e9bfb43eebe35;
+pub type EffectHttpSendRequest = AnonStructFd681ce87ace6502;
 pub type EffectHttpSendRequestHeaders = AnonStruct82a96c5d55d63488;
 pub type UpdateForHost = AnonStruct9feff2174aec4818;
 pub type UpdateForHostEffects = Effect;
 pub type UpdateForHostEffectsPayload = EffectPayload;
 pub type UpdateForHostEffectsTag = EffectTag;
-pub type UpdateForHostEffectsHttpSend = AnonStructC34649d65e10d775;
+pub type UpdateForHostEffectsHttpSend = AnonStruct6b43aa53c849bcdb;
 pub type UpdateForHostEffectsTcpSend = AnonStruct3b1714e0f1aad535;
 pub type UpdateForHostEffectsWriteToFile = AnonStructBba21047290b1d3a;
-pub type NetworkErrorOrResponseResponse = AnonStructA14cd3b7d5755441;
-pub type NetworkErrorOrResponseResponseHeaders = AnonStruct82a96c5d55d63488;
 
 // Generated Refcount Helpers
+
+impl NetworkErrorOrResponse {
+    /// Recursively decrement Roc-owned payloads.
+    ///
+    /// # Safety
+    /// `self` must own one live Roc reference for each refcounted payload.
+    pub unsafe fn decref(self, roc_host: &RocHost) {
+        let mut value = self;
+        let _ = roc_host;
+        match value.tag {
+            NetworkErrorOrResponseTag::NetworkError => {
+                let payload = unsafe { value.take_payload_network_error_unchecked() };
+                unsafe { payload.decref(roc_host); }
+            },
+            NetworkErrorOrResponseTag::Response => {
+                let payload = unsafe { value.take_payload_response_unchecked() };
+                unsafe { payload.decref(roc_host); }
+            },
+        }
+    }
+
+    /// Increment Roc-owned payloads.
+    ///
+    /// # Safety
+    /// `self` must point at live Roc allocations. The retained references must
+    /// be balanced by later decrefs.
+    pub unsafe fn incref(self, amount: isize) {
+        let value = self;
+        let _ = amount;
+        match value.tag {
+            NetworkErrorOrResponseTag::NetworkError => {
+                let payload = unsafe { core::ptr::read(value.borrow_payload_network_error_unchecked()) };
+                unsafe { payload.incref(amount); }
+            },
+            NetworkErrorOrResponseTag::Response => {
+                let payload = unsafe { core::ptr::read(value.borrow_payload_response_unchecked()) };
+                unsafe { payload.incref(amount); }
+            },
+        }
+    }
+}
+
+pub struct NetworkErrorOrResponseRelease;
+
+unsafe impl RocRelease<NetworkErrorOrResponse> for NetworkErrorOrResponseRelease {
+    unsafe fn release(value: NetworkErrorOrResponse, roc_host: &RocHost) {
+        unsafe { value.decref(roc_host); }
+    }
+}
+
+impl AnonStructA14cd3b7d5755441 {
+    /// Recursively decrement Roc-owned fields.
+    ///
+    /// # Safety
+    /// `self` must own one live Roc reference for each refcounted field.
+    pub unsafe fn decref(self, roc_host: &RocHost) {
+        let value = self;
+        unsafe { value.body.decref(roc_host); }
+        unsafe { decref_list_of_anon_struct82a96c5d55d63488(value.headers, roc_host); }
+    }
+
+    /// Increment Roc-owned fields.
+    ///
+    /// # Safety
+    /// `self` must point at live Roc allocations. The retained references must
+    /// be balanced by later decrefs.
+    pub unsafe fn incref(self, amount: isize) {
+        let value = self;
+        unsafe { value.body.incref(amount); }
+        unsafe { value.headers.incref(amount); }
+    }
+}
+
+pub struct AnonStructA14cd3b7d5755441Release;
+
+unsafe impl RocRelease<AnonStructA14cd3b7d5755441> for AnonStructA14cd3b7d5755441Release {
+    unsafe fn release(value: AnonStructA14cd3b7d5755441, roc_host: &RocHost) {
+        unsafe { value.decref(roc_host); }
+    }
+}
+
+impl AnonStruct82a96c5d55d63488 {
+    /// Recursively decrement Roc-owned fields.
+    ///
+    /// # Safety
+    /// `self` must own one live Roc reference for each refcounted field.
+    pub unsafe fn decref(self, roc_host: &RocHost) {
+        let value = self;
+        unsafe { value.name.decref(roc_host); }
+        unsafe { value.value.decref(roc_host); }
+    }
+
+    /// Increment Roc-owned fields.
+    ///
+    /// # Safety
+    /// `self` must point at live Roc allocations. The retained references must
+    /// be balanced by later decrefs.
+    pub unsafe fn incref(self, amount: isize) {
+        let value = self;
+        unsafe { value.name.incref(amount); }
+        unsafe { value.value.incref(amount); }
+    }
+}
+
+pub struct AnonStruct82a96c5d55d63488Release;
+
+unsafe impl RocRelease<AnonStruct82a96c5d55d63488> for AnonStruct82a96c5d55d63488Release {
+    unsafe fn release(value: AnonStruct82a96c5d55d63488, roc_host: &RocHost) {
+        unsafe { value.decref(roc_host); }
+    }
+}
 
 impl AnonStruct9feff2174aec4818 {
     // No `decref`: this value holds an opaque Roc value, which only Roc can
@@ -2696,7 +2686,7 @@ unsafe impl RocRelease<Effect> for EffectRelease {
     }
 }
 
-impl AnonStructC34649d65e10d775 {
+impl AnonStruct6b43aa53c849bcdb {
     /// Recursively decrement Roc-owned fields.
     ///
     /// # Safety
@@ -2719,22 +2709,21 @@ impl AnonStructC34649d65e10d775 {
     }
 }
 
-pub struct AnonStructC34649d65e10d775Release;
+pub struct AnonStruct6b43aa53c849bcdbRelease;
 
-unsafe impl RocRelease<AnonStructC34649d65e10d775> for AnonStructC34649d65e10d775Release {
-    unsafe fn release(value: AnonStructC34649d65e10d775, roc_host: &RocHost) {
+unsafe impl RocRelease<AnonStruct6b43aa53c849bcdb> for AnonStruct6b43aa53c849bcdbRelease {
+    unsafe fn release(value: AnonStruct6b43aa53c849bcdb, roc_host: &RocHost) {
         unsafe { value.decref(roc_host); }
     }
 }
 
-impl AnonStructA1f11303ee8a2d27 {
+impl AnonStructFd681ce87ace6502 {
     /// Recursively decrement Roc-owned fields.
     ///
     /// # Safety
     /// `self` must own one live Roc reference for each refcounted field.
     pub unsafe fn decref(self, roc_host: &RocHost) {
         let value = self;
-        unsafe { value.auth.decref(roc_host); }
         unsafe { value.body.decref(roc_host); }
         unsafe { decref_list_of_anon_struct82a96c5d55d63488(value.headers, roc_host); }
         unsafe { value.method.decref(roc_host); }
@@ -2748,7 +2737,6 @@ impl AnonStructA1f11303ee8a2d27 {
     /// be balanced by later decrefs.
     pub unsafe fn incref(self, amount: isize) {
         let value = self;
-        unsafe { value.auth.incref(amount); }
         unsafe { value.body.incref(amount); }
         unsafe { value.headers.incref(amount); }
         unsafe { value.method.incref(amount); }
@@ -2756,115 +2744,10 @@ impl AnonStructA1f11303ee8a2d27 {
     }
 }
 
-pub struct AnonStructA1f11303ee8a2d27Release;
+pub struct AnonStructFd681ce87ace6502Release;
 
-unsafe impl RocRelease<AnonStructA1f11303ee8a2d27> for AnonStructA1f11303ee8a2d27Release {
-    unsafe fn release(value: AnonStructA1f11303ee8a2d27, roc_host: &RocHost) {
-        unsafe { value.decref(roc_host); }
-    }
-}
-
-impl BasicOrNoAuth {
-    /// Recursively decrement Roc-owned payloads.
-    ///
-    /// # Safety
-    /// `self` must own one live Roc reference for each refcounted payload.
-    pub unsafe fn decref(self, roc_host: &RocHost) {
-        let mut value = self;
-        let _ = roc_host;
-        match value.tag {
-            BasicOrNoAuthTag::Basic => {
-                let payload = unsafe { value.take_payload_basic_unchecked() };
-                unsafe { payload.decref(roc_host); }
-            },
-            BasicOrNoAuthTag::NoAuth => {},
-        }
-    }
-
-    /// Increment Roc-owned payloads.
-    ///
-    /// # Safety
-    /// `self` must point at live Roc allocations. The retained references must
-    /// be balanced by later decrefs.
-    pub unsafe fn incref(self, amount: isize) {
-        let value = self;
-        let _ = amount;
-        match value.tag {
-            BasicOrNoAuthTag::Basic => {
-                let payload = unsafe { core::ptr::read(value.borrow_payload_basic_unchecked()) };
-                unsafe { payload.incref(amount); }
-            },
-            BasicOrNoAuthTag::NoAuth => {},
-        }
-    }
-}
-
-pub struct BasicOrNoAuthRelease;
-
-unsafe impl RocRelease<BasicOrNoAuth> for BasicOrNoAuthRelease {
-    unsafe fn release(value: BasicOrNoAuth, roc_host: &RocHost) {
-        unsafe { value.decref(roc_host); }
-    }
-}
-
-impl AnonStruct281e9bfb43eebe35 {
-    /// Recursively decrement Roc-owned fields.
-    ///
-    /// # Safety
-    /// `self` must own one live Roc reference for each refcounted field.
-    pub unsafe fn decref(self, roc_host: &RocHost) {
-        let value = self;
-        unsafe { value.password.decref(roc_host); }
-        unsafe { value.username.decref(roc_host); }
-    }
-
-    /// Increment Roc-owned fields.
-    ///
-    /// # Safety
-    /// `self` must point at live Roc allocations. The retained references must
-    /// be balanced by later decrefs.
-    pub unsafe fn incref(self, amount: isize) {
-        let value = self;
-        unsafe { value.password.incref(amount); }
-        unsafe { value.username.incref(amount); }
-    }
-}
-
-pub struct AnonStruct281e9bfb43eebe35Release;
-
-unsafe impl RocRelease<AnonStruct281e9bfb43eebe35> for AnonStruct281e9bfb43eebe35Release {
-    unsafe fn release(value: AnonStruct281e9bfb43eebe35, roc_host: &RocHost) {
-        unsafe { value.decref(roc_host); }
-    }
-}
-
-impl AnonStruct82a96c5d55d63488 {
-    /// Recursively decrement Roc-owned fields.
-    ///
-    /// # Safety
-    /// `self` must own one live Roc reference for each refcounted field.
-    pub unsafe fn decref(self, roc_host: &RocHost) {
-        let value = self;
-        unsafe { value.name.decref(roc_host); }
-        unsafe { value.value.decref(roc_host); }
-    }
-
-    /// Increment Roc-owned fields.
-    ///
-    /// # Safety
-    /// `self` must point at live Roc allocations. The retained references must
-    /// be balanced by later decrefs.
-    pub unsafe fn incref(self, amount: isize) {
-        let value = self;
-        unsafe { value.name.incref(amount); }
-        unsafe { value.value.incref(amount); }
-    }
-}
-
-pub struct AnonStruct82a96c5d55d63488Release;
-
-unsafe impl RocRelease<AnonStruct82a96c5d55d63488> for AnonStruct82a96c5d55d63488Release {
-    unsafe fn release(value: AnonStruct82a96c5d55d63488, roc_host: &RocHost) {
+unsafe impl RocRelease<AnonStructFd681ce87ace6502> for AnonStructFd681ce87ace6502Release {
+    unsafe fn release(value: AnonStructFd681ce87ace6502, roc_host: &RocHost) {
         unsafe { value.decref(roc_host); }
     }
 }
@@ -2982,7 +2865,7 @@ impl Subscriptions {
     }
 }
 
-impl TryType22 {
+impl TryType53 {
     /// Recursively decrement Roc-owned payloads.
     ///
     /// # Safety
@@ -2991,8 +2874,8 @@ impl TryType22 {
         let mut value = self;
         let _ = roc_host;
         match value.tag {
-            TryType22Tag::Err => {},
-            TryType22Tag::Ok => {
+            TryType53Tag::Err => {},
+            TryType53Tag::Ok => {
                 let payload = unsafe { value.take_payload_ok_unchecked() };
                 unsafe { payload.decref(roc_host); }
             },
@@ -3008,8 +2891,8 @@ impl TryType22 {
         let value = self;
         let _ = amount;
         match value.tag {
-            TryType22Tag::Err => {},
-            TryType22Tag::Ok => {
+            TryType53Tag::Err => {},
+            TryType53Tag::Ok => {
                 let payload = unsafe { core::ptr::read(value.borrow_payload_ok_unchecked()) };
                 unsafe { payload.incref(amount); }
             },
@@ -3017,10 +2900,10 @@ impl TryType22 {
     }
 }
 
-pub struct TryType22Release;
+pub struct TryType53Release;
 
-unsafe impl RocRelease<TryType22> for TryType22Release {
-    unsafe fn release(value: TryType22, roc_host: &RocHost) {
+unsafe impl RocRelease<TryType53> for TryType53Release {
+    unsafe fn release(value: TryType53, roc_host: &RocHost) {
         unsafe { value.decref(roc_host); }
     }
 }
@@ -3058,7 +2941,7 @@ unsafe impl RocRelease<AnonStruct180f5b0a00df29b2> for AnonStruct180f5b0a00df29b
     }
 }
 
-impl TryType31 {
+impl TryType62 {
     /// Recursively decrement Roc-owned payloads.
     ///
     /// # Safety
@@ -3067,8 +2950,8 @@ impl TryType31 {
         let mut value = self;
         let _ = roc_host;
         match value.tag {
-            TryType31Tag::Err => {},
-            TryType31Tag::Ok => {
+            TryType62Tag::Err => {},
+            TryType62Tag::Ok => {
                 let payload = unsafe { value.take_payload_ok_unchecked() };
                 unsafe { decref_erased_callable(payload, roc_host); }
             },
@@ -3084,8 +2967,8 @@ impl TryType31 {
         let value = self;
         let _ = amount;
         match value.tag {
-            TryType31Tag::Err => {},
-            TryType31Tag::Ok => {
+            TryType62Tag::Err => {},
+            TryType62Tag::Ok => {
                 let payload = unsafe { core::ptr::read(value.borrow_payload_ok_unchecked()) };
                 unsafe { incref_erased_callable(payload, amount); }
             },
@@ -3093,15 +2976,15 @@ impl TryType31 {
     }
 }
 
-pub struct TryType31Release;
+pub struct TryType62Release;
 
-unsafe impl RocRelease<TryType31> for TryType31Release {
-    unsafe fn release(value: TryType31, roc_host: &RocHost) {
+unsafe impl RocRelease<TryType62> for TryType62Release {
+    unsafe fn release(value: TryType62, roc_host: &RocHost) {
         unsafe { value.decref(roc_host); }
     }
 }
 
-impl TryType35 {
+impl TryType66 {
     /// Recursively decrement Roc-owned payloads.
     ///
     /// # Safety
@@ -3110,8 +2993,8 @@ impl TryType35 {
         let mut value = self;
         let _ = roc_host;
         match value.tag {
-            TryType35Tag::Err => {},
-            TryType35Tag::Ok => {
+            TryType66Tag::Err => {},
+            TryType66Tag::Ok => {
                 let payload = unsafe { value.take_payload_ok_unchecked() };
                 unsafe { payload.decref(roc_host); }
             },
@@ -3127,8 +3010,8 @@ impl TryType35 {
         let value = self;
         let _ = amount;
         match value.tag {
-            TryType35Tag::Err => {},
-            TryType35Tag::Ok => {
+            TryType66Tag::Err => {},
+            TryType66Tag::Ok => {
                 let payload = unsafe { core::ptr::read(value.borrow_payload_ok_unchecked()) };
                 unsafe { payload.incref(amount); }
             },
@@ -3136,10 +3019,10 @@ impl TryType35 {
     }
 }
 
-pub struct TryType35Release;
+pub struct TryType66Release;
 
-unsafe impl RocRelease<TryType35> for TryType35Release {
-    unsafe fn release(value: TryType35, roc_host: &RocHost) {
+unsafe impl RocRelease<TryType66> for TryType66Release {
+    unsafe fn release(value: TryType66, roc_host: &RocHost) {
         unsafe { value.decref(roc_host); }
     }
 }
@@ -3177,7 +3060,7 @@ unsafe impl RocRelease<AnonStruct4399ce1c7a97b829> for AnonStruct4399ce1c7a97b82
     }
 }
 
-impl TryType48 {
+impl TryType79 {
     // No `decref`: this value holds an opaque Roc value, which only Roc can
     // release. Release its other parts one at a time and pass the opaque value
     // to a Roc function that takes ownership of it.
@@ -3191,8 +3074,8 @@ impl TryType48 {
         let value = self;
         let _ = amount;
         match value.tag {
-            TryType48Tag::Err => {},
-            TryType48Tag::Ok => {
+            TryType79Tag::Err => {},
+            TryType79Tag::Ok => {
                 let payload = unsafe { core::ptr::read(value.borrow_payload_ok_unchecked()) };
                 unsafe { payload.incref(amount); }
             },
@@ -3321,84 +3204,15 @@ unsafe impl RocRelease<TerminalSettings> for TerminalSettingsRelease {
     }
 }
 
-impl NetworkErrorOrResponse {
-    /// Recursively decrement Roc-owned payloads.
-    ///
-    /// # Safety
-    /// `self` must own one live Roc reference for each refcounted payload.
-    pub unsafe fn decref(self, roc_host: &RocHost) {
-        let mut value = self;
-        let _ = roc_host;
-        match value.tag {
-            NetworkErrorOrResponseTag::NetworkError => {
-                let payload = unsafe { value.take_payload_network_error_unchecked() };
-                unsafe { payload.decref(roc_host); }
-            },
-            NetworkErrorOrResponseTag::Response => {
-                let payload = unsafe { value.take_payload_response_unchecked() };
-                unsafe { payload.decref(roc_host); }
-            },
-        }
-    }
-
-    /// Increment Roc-owned payloads.
-    ///
-    /// # Safety
-    /// `self` must point at live Roc allocations. The retained references must
-    /// be balanced by later decrefs.
-    pub unsafe fn incref(self, amount: isize) {
-        let value = self;
-        let _ = amount;
-        match value.tag {
-            NetworkErrorOrResponseTag::NetworkError => {
-                let payload = unsafe { core::ptr::read(value.borrow_payload_network_error_unchecked()) };
-                unsafe { payload.incref(amount); }
-            },
-            NetworkErrorOrResponseTag::Response => {
-                let payload = unsafe { core::ptr::read(value.borrow_payload_response_unchecked()) };
-                unsafe { payload.incref(amount); }
-            },
-        }
-    }
-}
-
-pub struct NetworkErrorOrResponseRelease;
-
-unsafe impl RocRelease<NetworkErrorOrResponse> for NetworkErrorOrResponseRelease {
-    unsafe fn release(value: NetworkErrorOrResponse, roc_host: &RocHost) {
-        unsafe { value.decref(roc_host); }
-    }
-}
-
-impl AnonStructA14cd3b7d5755441 {
-    /// Recursively decrement Roc-owned fields.
-    ///
-    /// # Safety
-    /// `self` must own one live Roc reference for each refcounted field.
-    pub unsafe fn decref(self, roc_host: &RocHost) {
-        let value = self;
-        unsafe { value.body.decref(roc_host); }
-        unsafe { decref_list_of_anon_struct82a96c5d55d63488(value.headers, roc_host); }
-    }
-
-    /// Increment Roc-owned fields.
-    ///
-    /// # Safety
-    /// `self` must point at live Roc allocations. The retained references must
-    /// be balanced by later decrefs.
-    pub unsafe fn incref(self, amount: isize) {
-        let value = self;
-        unsafe { value.body.incref(amount); }
-        unsafe { value.headers.incref(amount); }
-    }
-}
-
-pub struct AnonStructA14cd3b7d5755441Release;
-
-unsafe impl RocRelease<AnonStructA14cd3b7d5755441> for AnonStructA14cd3b7d5755441Release {
-    unsafe fn release(value: AnonStructA14cd3b7d5755441, roc_host: &RocHost) {
-        unsafe { value.decref(roc_host); }
-    }
+/// Release one owned reference to a `RocList<AnonStruct82a96c5d55d63488>`.
+///
+/// The allocation's final reference is claimed atomically before any element
+/// is read, so concurrent owners cannot skip or duplicate element teardown.
+///
+/// # Safety
+/// `value` must own one live Roc list reference.
+pub unsafe fn decref_list_of_anon_struct82a96c5d55d63488(value: RocList<AnonStruct82a96c5d55d63488>, roc_host: &RocHost) {
+    unsafe { value.release_with::<AnonStruct82a96c5d55d63488Release>(roc_host); }
 }
 
 /// Release one owned reference to a `RocList<Effect>`.
@@ -3410,17 +3224,6 @@ unsafe impl RocRelease<AnonStructA14cd3b7d5755441> for AnonStructA14cd3b7d575544
 /// `value` must own one live Roc list reference.
 pub unsafe fn decref_list_of_effect(value: RocList<Effect>, roc_host: &RocHost) {
     unsafe { value.release_with::<EffectRelease>(roc_host); }
-}
-
-/// Release one owned reference to a `RocList<AnonStruct82a96c5d55d63488>`.
-///
-/// The allocation's final reference is claimed atomically before any element
-/// is read, so concurrent owners cannot skip or duplicate element teardown.
-///
-/// # Safety
-/// `value` must own one live Roc list reference.
-pub unsafe fn decref_list_of_anon_struct82a96c5d55d63488(value: RocList<AnonStruct82a96c5d55d63488>, roc_host: &RocHost) {
-    unsafe { value.release_with::<AnonStruct82a96c5d55d63488Release>(roc_host); }
 }
 
 /// Release one owned reference to a `RocList<RocStr>`.
@@ -3646,20 +3449,14 @@ pub fn make_roc_host(env: *mut c_void) -> RocHost {
 
 #[allow(improper_ctypes)]
 unsafe extern "C" {
-    /// Entrypoint: init_for_host
-    pub fn roc_init(arg0: Context, arg1: RocList<RocStr>) -> AnonStruct9feff2174aec4818;
-
-    /// Entrypoint: update_for_host
-    pub fn roc_update(arg0: Context, arg1: RocBox, arg2: RocBox) -> AnonStruct9feff2174aec4818;
-
-    /// Entrypoint: view_for_host
-    pub fn roc_view(arg0: TerminalSettings, arg1: RocBox) -> ViewForHostResult;
-
-    /// Entrypoint: make_event_from_str
-    pub fn make_event_from_str(arg0: RocErasedCallable, arg1: RocStr) -> RocBox;
+    /// Entrypoint: make_event_from_http_response
+    pub fn make_event_from_http_response(arg0: RocErasedCallable, arg1: NetworkErrorOrResponse) -> RocBox;
 
     /// Entrypoint: make_event_from_list_u8
     pub fn make_event_from_list_u8(arg0: RocErasedCallable, arg1: RocListWith<u8, false>) -> RocBox;
+
+    /// Entrypoint: make_event_from_str
+    pub fn make_event_from_str(arg0: RocErasedCallable, arg1: RocStr) -> RocBox;
 
     /// Entrypoint: make_event_from_tcp_connected
     pub fn make_event_from_tcp_connected(arg0: RocErasedCallable, arg1: u64) -> RocBox;
@@ -3670,8 +3467,14 @@ unsafe extern "C" {
     /// Entrypoint: make_event_from_tcp_receive
     pub fn make_event_from_tcp_receive(arg0: RocErasedCallable, arg1: u64, arg2: RocListWith<u8, false>) -> RocBox;
 
-    /// Entrypoint: make_event_from_http_response
-    pub fn make_event_from_http_response(arg0: RocErasedCallable, arg1: NetworkErrorOrResponse) -> RocBox;
+    /// Entrypoint: init_for_host
+    pub fn roc_init(arg0: Context, arg1: RocList<RocStr>) -> AnonStruct9feff2174aec4818;
+
+    /// Entrypoint: update_for_host
+    pub fn roc_update(arg0: Context, arg1: RocBox, arg2: RocBox) -> AnonStruct9feff2174aec4818;
+
+    /// Entrypoint: view_for_host
+    pub fn roc_view(arg0: TerminalSettings, arg1: RocBox) -> ViewForHostResult;
 
 }
 

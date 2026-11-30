@@ -1,11 +1,13 @@
 import TcpStream
-import Http
+import InternalHttp
 
 Effect(event) := [
 	Print(Str),
 	WriteToFile({ filename : Str, content : Str }),
 	TcpSend({ stream : TcpStream, data : List(U8) }),
-	HttpSend({ on_response : Box(Http.HttpResponse -> event), request : Http.HttpRequest }),
+
+	## To create a HttpSend effect, use [Http.send]
+	HttpSend({ on_response : Box(InternalHttp.ResultFromHost -> event), request : InternalHttp.RequestToHost }),
 	Exit(U16),
 ].{
 	is_eq : Effect, Effect -> Bool

@@ -3,30 +3,34 @@ platform ""
 		[Model : model, Event : event] for application : Application
 	}
 	exposes [
-		Subscriptions,
+		Application,
+		Context,
 		Effect,
 		Http,
+		Subscriptions,
 		TcpStream,
 		Terminal,
 		TerminalSettings,
-		Context,
-		Application,
 	]
 	packages {
 		ansi: "https://github.com/lukewilliamboswell/roc-ansi/releases/download/0.13.0/JXLM47L6CzrLXB5HBfqc27VnU6CD4jMm5Mk6dgbbovL.tar.zst",
+		# HTTP data types (Method, Request, Response, Header) come from the
+		# shared roc-lang/http package so apps and this platform share the
+		# same nominal types. Apps must declare this same package URL.
+		http: "https://github.com/roc-lang/http/releases/download/1.0.0/6ZUwqYhCS8PU9Mo6MF7oV82ET2o7KYb57CLKDq4cq4sS.tar.zst",
 	}
 	provides { # Rust calling Roc
-		"roc_init": init_for_host,
-		"roc_update": update_for_host,
-		"roc_view": view_for_host,
+		"make_event_from_http_response": make_event_from_http_response,
+		"make_event_from_list_u8": make_event_from_list_u8,
 
 		# Helpers for making events
 		"make_event_from_str": make_event_from_str,
-		"make_event_from_list_u8": make_event_from_list_u8,
 		"make_event_from_tcp_connected": make_event_from_tcp_connected,
 		"make_event_from_tcp_disconnected": make_event_from_tcp_disconnected,
 		"make_event_from_tcp_receive": make_event_from_tcp_receive,
-		"make_event_from_http_response": make_event_from_http_response,
+		"roc_init": init_for_host,
+		"roc_update": update_for_host,
+		"roc_view": view_for_host,
 	}
 	hosted { # Roc calling Rust
 	}
@@ -46,6 +50,7 @@ import Terminal
 import TcpStream
 import Context
 import Http
+import InternalHttp
 import ansi.ANSI
 
 init_for_host : Context, List(Str) -> { m : Box(Model), sub : Subscriptions, effects : List(Effect) }
@@ -117,7 +122,7 @@ make_event_from_tcp_receive = |boxed_fn, stream_id, data| {
 	Box.box(fn(TcpStream.new(stream_id), data))
 }
 
-make_event_from_http_response : Box(Http.HttpResponse -> Event), Http.HttpResponse -> Box(Event)
+make_event_from_http_response : Box(InternalHttp.ResultFromHost -> Event), InternalHttp.ResultFromHost -> Box(Event)
 make_event_from_http_response = |boxed_fn, response| {
 	fn = Box.unbox(boxed_fn)
 	Box.box(fn(response))

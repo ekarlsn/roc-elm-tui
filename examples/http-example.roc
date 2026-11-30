@@ -1,7 +1,8 @@
 ## HTTP example - fetch a URL and display the response
-app [Model, Event, application] {
-	pf: platform "../platform/main.roc",
+app [Event, Model, application] {
 	ansi: "https://github.com/lukewilliamboswell/roc-ansi/releases/download/0.13.0/JXLM47L6CzrLXB5HBfqc27VnU6CD4jMm5Mk6dgbbovL.tar.zst",
+	http: "https://github.com/roc-lang/http/releases/download/1.0.0/6ZUwqYhCS8PU9Mo6MF7oV82ET2o7KYb57CLKDq4cq4sS.tar.zst",
+	pf: platform "../platform/main.roc",
 }
 
 import ansi.ANSI
@@ -11,6 +12,8 @@ import pf.TerminalSettings
 import pf.Subscriptions
 import pf.Effect
 import pf.Http
+import http.Request
+import http.Response
 
 application = {
 	init: init,
@@ -24,30 +27,24 @@ Model : {
 
 Event : [
 	UserTyped(ANSI.Input),
-	GotResponse(Http.HttpResponse),
+	GotHttpResult(Http.Result),
 ]
 
 input_to_event : ANSI.Input -> Event
 input_to_event = |input| UserTyped(input)
 
-http_response_to_event : Http.HttpResponse -> Event
-http_response_to_event = |response| GotResponse(response)
+http_result_to_event : Http.Result -> Event
+http_result_to_event = |result| GotHttpResult(result)
 
 init : Context, List(Str) -> { m : Model, sub : Subscriptions, effects : List(Effect) }
 init = |_ctx, _args| {
 	m: { status: Loading },
 	sub: active_subs,
 	effects: [
-		Effect.HttpSend({
-			request: {
-				url: "https://httpbin.org/get",
-				method: "GET",
-				headers: [],
-				body: [],
-				auth: NoAuth,
-			},
-			on_response: Box.box(http_response_to_event),
-		}),
+		Http.send(
+			Request.from_method(GET).with_uri("https://httpbin.org/get"),
+			http_result_to_event,
+		),
 	],
 }
 
@@ -60,17 +57,21 @@ update = |_ctx, model, event| {
 			effects: [Effect.Exit(0)],
 		}
 		UserTyped(_) => { m: model, sub: active_subs, effects: [] }
-		GotResponse(response) => {
-			result_str = match response {
-				Response({ status, body, .. }) => {
-					status_str = U16.to_str(status)
+		GotHttpResult(result) => {
+			result_str = match result {
+				GotResponse(response) => {
+					status_str = U16.to_str(Response.status(response))
 					# Take the first 200 bytes to avoid flooding the terminal
-					preview_bytes = List.take_first(body, 200)
+					preview_bytes = List.take_first(Response.body(response), 200)
 					body_str = match Str.from_utf8(preview_bytes) {
 						Ok(s) => s
 						Err(_) => "<non-utf8 body>"
 					}
-					suffix = if List.len(body) > 200 { "..." } else { "" }
+					suffix = if List.len(Response.body(response)) > 200 {
+						"..."
+					} else {
+						""
+					}
 					"Status: ${status_str}\n${body_str}${suffix}"
 				}
 				NetworkError(msg) => "Error: ${msg}"
