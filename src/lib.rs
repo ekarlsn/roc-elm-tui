@@ -4,12 +4,14 @@
 
 use std::collections::HashMap;
 use std::ffi::{c_char, c_void};
+use std::mem::ManuallyDrop;
 use core::ptr::NonNull;
 use std::io::{Read, Write};
 use std::os::fd::AsRawFd;
 use std::sync::{
     atomic::{AtomicBool, Ordering},
     mpsc,
+    LazyLock,
 };
 
 use crossterm::{cursor, terminal, ExecutableCommand};
@@ -43,12 +45,12 @@ fn roc_host_ptr() -> *mut RocHost {
 
 #[no_mangle]
 pub extern "C" fn roc_alloc(length: usize, alignment: usize) -> NonNull<c_void> {
-    DefaultAllocators::roc_alloc(roc_host_ptr(), length, alignment)
+    unsafe { DefaultAllocators::roc_alloc(roc_host_ptr(), length, alignment) }
 }
 
 #[no_mangle]
 pub extern "C" fn roc_dealloc(ptr: *mut c_void, alignment: usize) {
-    DefaultAllocators::roc_dealloc(roc_host_ptr(), ptr, alignment);
+    unsafe { DefaultAllocators::roc_dealloc(roc_host_ptr(), ptr, alignment) }
 }
 
 #[no_mangle]
@@ -57,24 +59,28 @@ pub extern "C" fn roc_realloc(
     new_length: usize,
     alignment: usize,
 ) -> NonNull<c_void> {
-    DefaultAllocators::roc_realloc(roc_host_ptr(), ptr, new_length, alignment)
+    unsafe { DefaultAllocators::roc_realloc(roc_host_ptr(), ptr, new_length, alignment) }
 }
 
 #[no_mangle]
 pub extern "C" fn roc_dbg(bytes: *const u8, len: usize) {
-    DEBUG_OR_EXPECT_CALLED.store(true, Ordering::Release);
-    DefaultHandlers::roc_dbg(roc_host_ptr(), bytes, len);
+    unsafe {
+        DEBUG_OR_EXPECT_CALLED.store(true, Ordering::Release);
+        DefaultHandlers::roc_dbg(roc_host_ptr(), bytes, len);
+    }
 }
 
 #[no_mangle]
 pub extern "C" fn roc_expect_failed(bytes: *const u8, len: usize) {
-    DEBUG_OR_EXPECT_CALLED.store(true, Ordering::Release);
-    DefaultHandlers::roc_expect_failed(roc_host_ptr(), bytes, len);
+    unsafe {
+        DEBUG_OR_EXPECT_CALLED.store(true, Ordering::Release);
+        DefaultHandlers::roc_expect_failed(roc_host_ptr(), bytes, len);
+    }
 }
 
 #[no_mangle]
 pub extern "C" fn roc_crashed(bytes: *const u8, len: usize) {
-    DefaultHandlers::roc_crashed(roc_host_ptr(), bytes, len);
+    unsafe { DefaultHandlers::roc_crashed(roc_host_ptr(), bytes, len) }
 }
 
 // ---------------------------------------------------------------------------
@@ -118,182 +124,365 @@ fn pipe_notify(fd: i32) {
 }
 
 /// Bind a TCP listener and start background threads.
-///
-/// Returns `None` if the bind fails.
 fn start_tcp_server(host: &str, port: u16) -> Option<TcpState> {
+    let (event_tx, event_rx) = mpsc::channel::<TcpEvent>();
     let mut pipe_fds = [0i32; 2];
-    if unsafe { libc::pipe(pipe_fds.as_mut_ptr()) } < 0 {
-        eprintln!("TCP: pipe() failed");
+    if unsafe { libc::pipe(pipe_fds.as_mut_ptr()) } != 0 {
         return None;
     }
-    let notify_rx = pipe_fds[0];
     let notify_tx = pipe_fds[1];
-
-    let (tx, rx) = mpsc::channel::<TcpEvent>();
 
     let addr = format!("{}:{}", host, port);
     let listener = match std::net::TcpListener::bind(&addr) {
         Ok(l) => l,
         Err(e) => {
-            eprintln!("TCP: bind {} failed: {}", addr, e);
+            eprintln!("TCP server: bind error on {}: {}", addr, e);
             return None;
         }
     };
-    eprintln!("TCP server listening on {}", addr);
 
-    // Listener thread — accepts connections and spawns a reader per connection.
+    // Spawn acceptor thread.
+    let tx_clone = event_tx.clone();
     std::thread::spawn(move || {
-        let mut next_id: u64 = 0;
+        let mut next_id: u64 = 1;
+        for stream in listener.incoming() {
+            match stream {
+                Ok(stream) => {
+                    let id = next_id;
+                    next_id += 1;
+                    let writer = match stream.try_clone() {
+                        Ok(w) => w,
+                        Err(_) => continue,
+                    };
+                    let _ = tx_clone.send(TcpEvent::Connected(id, writer));
+                    pipe_notify(notify_tx);
 
-        for incoming in listener.incoming() {
-            let stream = match incoming {
-                Ok(s) => s,
-                Err(e) => {
-                    eprintln!("TCP: accept error: {}", e);
-                    continue;
-                }
-            };
-
-            let id = next_id;
-            next_id += 1;
-
-            // Clone the stream: one handle for writing (kept by main), one for reading.
-            let writer = match stream.try_clone() {
-                Ok(w) => w,
-                Err(e) => {
-                    eprintln!("TCP: stream clone failed (id={}): {}", id, e);
-                    continue;
-                }
-            };
-
-            let _ = tx.send(TcpEvent::Connected(id, writer));
-            pipe_notify(notify_tx);
-
-            // Reader thread — one per connection.
-            let tx2 = tx.clone();
-            std::thread::spawn(move || {
-                let mut reader = stream;
-                let mut buf = vec![0u8; 4096];
-
-                loop {
-                    match reader.read(&mut buf) {
-                        Ok(0) => {
-                            // EOF — peer closed the connection.
-                            let _ = tx2.send(TcpEvent::Disconnected(id));
-                            pipe_notify(notify_tx);
-                            break;
+                    let tx2 = tx_clone.clone();
+                    std::thread::spawn(move || {
+                        let mut buf = [0u8; 4096];
+                        loop {
+                            match (&stream).read(&mut buf) {
+                                Ok(0) | Err(_) => {
+                                    let _ = tx2.send(TcpEvent::Disconnected(id));
+                                    pipe_notify(notify_tx);
+                                    break;
+                                }
+                                Ok(n) => {
+                                    let _ = tx2.send(TcpEvent::Data(id, buf[..n].to_vec()));
+                                    pipe_notify(notify_tx);
+                                }
+                            }
                         }
-                        Ok(n) => {
-                            let _ = tx2.send(TcpEvent::Data(id, buf[..n].to_vec()));
-                            pipe_notify(notify_tx);
-                        }
-                        Err(e) => {
-                            eprintln!("TCP: read error (id={}): {}", id, e);
-                            let _ = tx2.send(TcpEvent::Disconnected(id));
-                            pipe_notify(notify_tx);
-                            break;
-                        }
-                    }
+                    });
                 }
-            });
+                Err(_) => break,
+            }
         }
     });
 
     Some(TcpState {
-        event_rx: rx,
-        notify_rx,
+        event_rx,
+        notify_rx: pipe_fds[0],
         notify_tx,
         writers: HashMap::new(),
     })
 }
 
-/// Connect to a remote TCP host and start a reader thread.
-///
-/// Returns `None` if the connection fails.
+/// Connect to a TCP server and start background threads.
 fn start_tcp_client(address: &str, port: u16) -> Option<TcpState> {
+    let (event_tx, event_rx) = mpsc::channel::<TcpEvent>();
     let mut pipe_fds = [0i32; 2];
-    if unsafe { libc::pipe(pipe_fds.as_mut_ptr()) } < 0 {
-        eprintln!("TCP: pipe() failed");
+    if unsafe { libc::pipe(pipe_fds.as_mut_ptr()) } != 0 {
         return None;
     }
-    let notify_rx = pipe_fds[0];
     let notify_tx = pipe_fds[1];
-
-    let (tx, rx) = mpsc::channel::<TcpEvent>();
 
     let addr = format!("{}:{}", address, port);
     let stream = match std::net::TcpStream::connect(&addr) {
         Ok(s) => s,
         Err(e) => {
-            eprintln!("TCP: connect {} failed: {}", addr, e);
+            eprintln!("TCP client: connect error to {}: {}", addr, e);
             return None;
         }
     };
-    eprintln!("TCP client connected to {}", addr);
 
-    let id: u64 = 0; // Client connections always use ID 0 for simplicity
-
-    // Clone the stream: one handle for writing (kept by main), one for reading.
+    let id: u64 = 1;
     let writer = match stream.try_clone() {
         Ok(w) => w,
-        Err(e) => {
-            eprintln!("TCP: stream clone failed: {}", e);
-            return None;
-        }
+        Err(_) => return None,
     };
 
-    let _ = tx.send(TcpEvent::Connected(id, writer));
+    let _ = event_tx.send(TcpEvent::Connected(id, writer));
     pipe_notify(notify_tx);
 
-    // Reader thread for the connection.
     std::thread::spawn(move || {
-        let mut reader = stream;
-        let mut buf = vec![0u8; 4096];
-
+        let mut buf = [0u8; 4096];
         loop {
-            match reader.read(&mut buf) {
-                Ok(0) => {
-                    // EOF — server closed the connection.
-                    let _ = tx.send(TcpEvent::Disconnected(id));
+            match (&stream).read(&mut buf) {
+                Ok(0) | Err(_) => {
+                    let _ = event_tx.send(TcpEvent::Disconnected(id));
                     pipe_notify(notify_tx);
                     break;
                 }
                 Ok(n) => {
-                    let _ = tx.send(TcpEvent::Data(id, buf[..n].to_vec()));
+                    let _ = event_tx.send(TcpEvent::Data(id, buf[..n].to_vec()));
                     pipe_notify(notify_tx);
-                }
-                Err(e) => {
-                    eprintln!("TCP: read error: {}", e);
-                    let _ = tx.send(TcpEvent::Disconnected(id));
-                    pipe_notify(notify_tx);
-                    break;
                 }
             }
         }
     });
 
     Some(TcpState {
-        event_rx: rx,
-        notify_rx,
+        event_rx,
+        notify_rx: pipe_fds[0],
         notify_tx,
         writers: HashMap::new(),
     })
 }
 
 // ---------------------------------------------------------------------------
-// Time utilities
+// HTTP support
 // ---------------------------------------------------------------------------
 
-/// Get the current time as nanoseconds since UNIX epoch (truncated to U64)
-fn get_current_time_nanos() -> u64 {
-    use std::time::{SystemTime, UNIX_EPOCH};
-    match SystemTime::now().duration_since(UNIX_EPOCH) {
-        Ok(duration) => duration.as_nanos() as u64, // Truncate to U64 due to compiler bug with U128
-        Err(_) => 0, // Should not happen unless system clock is before 1970
+/// Tokio runtime for async HTTP requests.
+static TOKIO_RUNTIME: LazyLock<tokio::runtime::Runtime> = LazyLock::new(|| {
+    tokio::runtime::Builder::new_current_thread()
+        .enable_io()
+        .enable_time()
+        .build()
+        .expect("failed to build tokio runtime")
+});
+
+/// Wrapper to make `RocErasedCallable` (a raw pointer) sendable across threads.
+/// Safe because:
+///  - The main thread has exclusive ownership (refcount = 1) while the callback
+///    is in-flight.
+///  - The background thread never reads through the pointer; it just stores it
+///    and sends it back over the channel.
+struct SendableCallback(RocErasedCallable);
+unsafe impl Send for SendableCallback {}
+
+/// Raw (non-Roc) result of an HTTP request, produced by a background thread.
+enum HttpRawResult {
+    Ok {
+        status: u16,
+        headers: Vec<(String, String)>,
+        body: Vec<u8>,
+    },
+    Err(String),
+}
+
+/// Pending HTTP response waiting to be turned into a Roc event on the main thread.
+struct HttpPendingResponse {
+    callback: SendableCallback,
+    result: HttpRawResult,
+}
+
+/// State for outstanding HTTP requests, owned by the main loop.
+struct HttpState {
+    response_rx: mpsc::Receiver<HttpPendingResponse>,
+    response_tx: mpsc::Sender<HttpPendingResponse>,
+    /// Read end of a Unix notification pipe — polled alongside stdin.
+    notify_rx: i32,
+    /// Write end of the pipe — written by HTTP threads to wake the poll loop.
+    notify_tx: i32,
+}
+
+impl Drop for HttpState {
+    fn drop(&mut self) {
+        unsafe {
+            libc::close(self.notify_rx);
+            libc::close(self.notify_tx);
+        }
     }
 }
 
-/// Create a Context with the current time
+fn create_http_state() -> HttpState {
+    let (tx, rx) = mpsc::channel();
+    let mut pipe_fds = [0i32; 2];
+    unsafe { libc::pipe(pipe_fds.as_mut_ptr()) };
+    HttpState {
+        response_rx: rx,
+        response_tx: tx,
+        notify_rx: pipe_fds[0],
+        notify_tx: pipe_fds[1],
+    }
+}
+
+type HyperRequest = hyper::Request<http_body_util::Full<bytes::Bytes>>;
+
+fn https_connector(
+) -> hyper_rustls::HttpsConnector<hyper_util::client::legacy::connect::HttpConnector> {
+    let mut http = hyper_util::client::legacy::connect::HttpConnector::new();
+    http.enforce_http(false);
+    hyper_rustls::HttpsConnectorBuilder::new()
+        .with_webpki_roots()
+        .https_or_http()
+        .enable_http1()
+        .wrap_connector(http)
+}
+
+async fn async_http_request(request: HyperRequest) -> HttpRawResult {
+    use http_body_util::BodyExt;
+    use hyper_util::client::legacy::Client;
+    use hyper_util::rt::TokioExecutor;
+
+    let client: Client<_, http_body_util::Full<bytes::Bytes>> =
+        Client::builder(TokioExecutor::new()).build(https_connector());
+
+    match client.request(request).await {
+        Ok(response) => {
+            let status = response.status().as_u16();
+            let headers: Vec<(String, String)> = response
+                .headers()
+                .iter()
+                .map(|(name, value)| {
+                    (
+                        name.as_str().to_owned(),
+                        std::str::from_utf8(value.as_bytes())
+                            .unwrap_or_default()
+                            .to_owned(),
+                    )
+                })
+                .collect();
+            match response.into_body().collect().await {
+                Ok(collected) => HttpRawResult::Ok {
+                    status,
+                    headers,
+                    body: collected.to_bytes().to_vec(),
+                },
+                Err(e) => HttpRawResult::Err(format!("failed to read response body: {}", e)),
+            }
+        }
+        Err(err) => HttpRawResult::Err(err.to_string()),
+    }
+}
+
+fn do_http_request(
+    url: &str,
+    method: &str,
+    headers: &[(String, String)],
+    body: &[u8],
+    basic_auth: Option<&(String, String)>,
+) -> HttpRawResult {
+    let hyper_method = match method {
+        "GET" => hyper::Method::GET,
+        "POST" => hyper::Method::POST,
+        "PUT" => hyper::Method::PUT,
+        "DELETE" => hyper::Method::DELETE,
+        "PATCH" => hyper::Method::PATCH,
+        "HEAD" => hyper::Method::HEAD,
+        "OPTIONS" => hyper::Method::OPTIONS,
+        other => match hyper::Method::from_bytes(other.as_bytes()) {
+            Ok(m) => m,
+            Err(e) => return HttpRawResult::Err(format!("invalid HTTP method: {}", e)),
+        },
+    };
+
+    let mut builder = hyper::Request::builder().method(hyper_method).uri(url);
+
+    for (name, value) in headers {
+        builder = builder.header(name.as_str(), value.as_str());
+    }
+
+    if let Some((username, password)) = basic_auth {
+        let credentials = base64_encode(format!("{}:{}", username, password).as_bytes());
+        builder = builder.header("Authorization", format!("Basic {}", credentials));
+    }
+
+    let body_bytes = bytes::Bytes::from(body.to_vec());
+    let request = match builder.body(http_body_util::Full::new(body_bytes)) {
+        Ok(r) => r,
+        Err(e) => return HttpRawResult::Err(format!("failed to build HTTP request: {}", e)),
+    };
+
+    TOKIO_RUNTIME.block_on(async_http_request(request))
+}
+
+/// Minimal base64 encoder for HTTP Basic auth credentials.
+fn base64_encode(bytes: &[u8]) -> String {
+    const CHARS: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity((bytes.len() + 2) / 3 * 4);
+    for chunk in bytes.chunks(3) {
+        let b0 = chunk[0] as u32;
+        let b1 = if chunk.len() > 1 { chunk[1] as u32 } else { 0 };
+        let b2 = if chunk.len() > 2 { chunk[2] as u32 } else { 0 };
+        let combined = (b0 << 16) | (b1 << 8) | b2;
+        out.push(CHARS[((combined >> 18) & 63) as usize] as char);
+        out.push(CHARS[((combined >> 12) & 63) as usize] as char);
+        out.push(if chunk.len() > 1 { CHARS[((combined >> 6) & 63) as usize] as char } else { '=' });
+        out.push(if chunk.len() > 2 { CHARS[(combined & 63) as usize] as char } else { '=' });
+    }
+    out
+}
+
+/// Allocate a Roc list of HttpHeader (`AnonStruct82a96c5d55d63488`) from Rust string pairs.
+fn build_roc_header_list(
+    headers: &[(String, String)],
+    roc_host: &RocHost,
+) -> RocListWith<AnonStruct82a96c5d55d63488, true> {
+    if headers.is_empty() {
+        return RocListWith::empty();
+    }
+    let list = unsafe {
+        RocListWith::<AnonStruct82a96c5d55d63488, true>::allocate(headers.len(), roc_host)
+    };
+    for (i, (name, value)) in headers.iter().enumerate() {
+        let header = AnonStruct82a96c5d55d63488 {
+            name: RocStr::from_str(name, roc_host),
+            value: RocStr::from_str(value, roc_host),
+        };
+        unsafe { list.elements.add(i).write(header) };
+    }
+    list
+}
+
+/// Convert a raw HTTP result into a Roc `NetworkErrorOrResponse` value.
+fn build_roc_http_response(result: HttpRawResult, roc_host: &RocHost) -> NetworkErrorOrResponse {
+    match result {
+        HttpRawResult::Ok {
+            status,
+            headers,
+            body,
+        } => {
+            let roc_body = unsafe { RocListWith::<u8, false>::from_slice(&body, roc_host) };
+            let roc_headers = build_roc_header_list(&headers, roc_host);
+            let response_payload = AnonStructA14cd3b7d5755441 {
+                body: roc_body,
+                headers: roc_headers,
+                status,
+            };
+            NetworkErrorOrResponse {
+                payload: NetworkErrorOrResponsePayload {
+                    response: ManuallyDrop::new(response_payload),
+                },
+                tag: NetworkErrorOrResponseTag::Response,
+            }
+        }
+        HttpRawResult::Err(msg) => {
+            let roc_msg = RocStr::from_str(&msg, roc_host);
+            NetworkErrorOrResponse {
+                payload: NetworkErrorOrResponsePayload {
+                    network_error: ManuallyDrop::new(roc_msg),
+                },
+                tag: NetworkErrorOrResponseTag::NetworkError,
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Utility
+// ---------------------------------------------------------------------------
+
+fn get_current_time_nanos() -> u64 {
+    use std::time::{SystemTime, UNIX_EPOCH};
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_nanos() as u64
+}
+
 fn make_context() -> Context {
     Context {
         now_nanos: get_current_time_nanos(),
@@ -304,7 +493,6 @@ fn make_context() -> Context {
 // Entry point
 // ---------------------------------------------------------------------------
 
-#[cfg(not(test))]
 #[no_mangle]
 pub extern "C" fn main(argc: i32, argv: *const *const c_char) -> i32 {
     rust_main(argc, argv).unwrap()
@@ -332,10 +520,13 @@ pub fn rust_main(_argc: i32, _argv: *const *const c_char) -> std::io::Result<i32
     let mut current_subs = result.sub;
 
     // Start TCP server once, based on the init subscription.
-    // TODO: subscription changes after init (start/stop TCP) are not propagated.
+    // TODO: subscription changes after init are not propagated.
     let mut tcp = init_tcp_from_subs(&current_subs);
 
-    if let Some(code) = handle_effects(init_effects.as_slice(), &mut tcp, &roc_host) {
+    // HTTP state is always initialized; background threads are spawned on demand.
+    let http = create_http_state();
+
+    if let Some(code) = handle_effects(init_effects.as_slice(), &mut tcp, &http, &roc_host) {
         cleanup_terminal(&mut stdout);
         return Ok(code as i32);
     }
@@ -359,7 +550,7 @@ pub fn rust_main(_argc: i32, _argv: *const *const c_char) -> std::io::Result<i32
             ViewForHostResultTag::Err => {}
         }
 
-        let event = match wait_for_next_event(&current_subs, &mut tcp, &roc_host) {
+        let event = match wait_for_next_event(&current_subs, &mut tcp, &http, &roc_host) {
             Some(e) => e,
             None => {
                 cleanup_terminal(&mut stdout);
@@ -369,7 +560,7 @@ pub fn rust_main(_argc: i32, _argv: *const *const c_char) -> std::io::Result<i32
 
         let ctx = make_context();
         let update_result = unsafe { roc_update(ctx, current_model, event) };
-        if let Some(code) = handle_effects(update_result.effects.as_slice(), &mut tcp, &roc_host) {
+        if let Some(code) = handle_effects(update_result.effects.as_slice(), &mut tcp, &http, &roc_host) {
             cleanup_terminal(&mut stdout);
             return Ok(code as i32);
         }
@@ -407,12 +598,14 @@ fn init_tcp_from_subs(subs: &Subscriptions) -> Option<TcpState> {
 }
 
 // ---------------------------------------------------------------------------
-// Event waiting — multiplexes stdin and the TCP notification pipe via poll()
+// Event waiting — multiplexes stdin, the TCP notification pipe, and the HTTP
+// notification pipe via poll()
 // ---------------------------------------------------------------------------
 
 fn wait_for_next_event(
     subs: &Subscriptions,
     tcp: &mut Option<TcpState>,
+    http: &HttpState,
     roc_host: &RocHost,
 ) -> Option<*mut c_void> {
     let has_stdin = matches!(subs.stdin.tag, SubscriptionsStdinResultTag::Ok);
@@ -420,13 +613,14 @@ fn wait_for_next_event(
     let has_timer = matches!(subs.timer.tag, SubscriptionsTimerResultTag::Ok);
 
     if !has_stdin && !has_tcp && !has_timer {
-        return None;
+        // Still need to drain any pending HTTP responses.
+        // Fall through so we include the HTTP pipe in the poll.
     }
 
     let stdin = std::io::stdin();
     let stdin_fd = stdin.as_raw_fd();
 
-    // Build the poll-fd array.  stdin is always index 0 (if present).
+    // Build the poll-fd array.
     let mut poll_fds: Vec<libc::pollfd> = Vec::new();
     if has_stdin {
         poll_fds.push(libc::pollfd {
@@ -442,9 +636,20 @@ fn wait_for_next_event(
             revents: 0,
         });
     }
+    // HTTP pipe is always polled so completed requests can be delivered even
+    // when no other subscriptions are active.
+    poll_fds.push(libc::pollfd {
+        fd: http.notify_rx,
+        events: libc::POLLIN,
+        revents: 0,
+    });
 
-    // Index of the TCP pipe fd in poll_fds.
     let tcp_fd_idx = if has_stdin { 1 } else { 0 };
+    let http_fd_idx = tcp_fd_idx + if has_tcp { 1 } else { 0 };
+
+    if poll_fds.is_empty() {
+        return None;
+    }
 
     loop {
         // Check if timer has fired
@@ -467,7 +672,7 @@ fn wait_for_next_event(
             } else {
                 let delta_nanos = fire_at - now;
                 let delta_ms = (delta_nanos / 1_000_000).min(i32::MAX as u64) as i32;
-                delta_ms
+delta_ms
             }
         } else {
             -1 // Infinite timeout
@@ -480,7 +685,6 @@ fn wait_for_next_event(
 
         // --- Timer timeout ---
         if ret == 0 && has_timer {
-            // Poll timed out, which means timer should fire
             return timer_fire_event(subs);
         }
 
@@ -492,7 +696,7 @@ fn wait_for_next_event(
         {
             let tcp_state = tcp.as_mut().unwrap();
 
-            // Drain exactly one notification byte (one event was queued per byte).
+            // Drain exactly one notification byte.
             let mut byte = [0u8; 1];
             unsafe { libc::read(tcp_state.notify_rx, byte.as_mut_ptr() as _, 1) };
 
@@ -513,8 +717,30 @@ fn wait_for_next_event(
                 }
             }
 
-            // No usable event (e.g. subscription says Err) — reset and re-poll.
             if let Some(f) = poll_fds.get_mut(tcp_fd_idx) {
+                f.revents = 0;
+            }
+            continue;
+        }
+
+        // --- HTTP notification pipe ---
+        if poll_fds
+            .get(http_fd_idx)
+            .map_or(false, |f| f.revents & libc::POLLIN != 0)
+        {
+            // Drain one notification byte.
+            let mut byte = [0u8; 1];
+            unsafe { libc::read(http.notify_rx, byte.as_mut_ptr() as _, 1) };
+
+            if let Ok(pending) = http.response_rx.try_recv() {
+                let roc_response = build_roc_http_response(pending.result, roc_host);
+                // Transfer callback ownership to Roc — Roc will decref it after use.
+                let event =
+                    unsafe { make_event_from_http_response(pending.callback.0, roc_response) };
+                return Some(event);
+            }
+
+            if let Some(f) = poll_fds.get_mut(http_fd_idx) {
                 f.revents = 0;
             }
             continue;
@@ -622,6 +848,7 @@ fn cleanup_terminal(stdout: &mut std::io::Stdout) {
 fn handle_effects(
     effects: &[Effect],
     tcp: &mut Option<TcpState>,
+    http: &HttpState,
     roc_host: &RocHost,
 ) -> Option<u16> {
     for effect in effects {
@@ -660,6 +887,65 @@ fn handle_effects(
                 // copy and must decrement both fields (stream.id is a no-op, data
                 // is a heap-allocated Roc list).
                 unsafe { payload.decref(roc_host) };
+            }
+            EffectTag::HttpSend => {
+                // Copy the Effect (it is Copy) then take ownership of the payload
+                // so we can split it: the callback stays alive until the response
+                // arrives; the request is released immediately after extracting
+                // Rust-owned copies of its fields.
+                let mut effect_copy = *effect;
+                let payload = unsafe { effect_copy.take_payload_http_send_unchecked() };
+
+                // Extract all request fields as Rust-owned values before releasing
+                // the Roc allocations.
+                let url = payload.request.url.as_str().to_owned();
+                let method = payload.request.method.as_str().to_owned();
+                let headers: Vec<(String, String)> = payload
+                    .request
+                    .headers
+                    .as_slice()
+                    .iter()
+                    .map(|h| (h.name.as_str().to_owned(), h.value.as_str().to_owned()))
+                    .collect();
+                let body = payload.request.body.as_slice().to_vec();
+                let basic_auth: Option<(String, String)> =
+                    match payload.request.auth.tag {
+                        BasicOrNoAuthTag::Basic => {
+                            let creds = unsafe {
+                                payload.request.auth.borrow_payload_basic_unchecked()
+                            };
+                            Some((
+                                creds.username.as_str().to_owned(),
+                                creds.password.as_str().to_owned(),
+                            ))
+                        }
+                        BasicOrNoAuthTag::NoAuth => None,
+                    };
+
+                // Release all Roc memory in the request (strings, lists, auth).
+                // The callback (`on_response`) is NOT released here — we transfer
+                // it to the background thread and eventually to Roc when the
+                // response arrives.
+                unsafe { payload.request.decref(roc_host) };
+
+                // Wrap the callback so it can be sent to a background thread.
+                let callback = SendableCallback(payload.on_response);
+
+                // Clone the channel sender for the background thread.
+                let tx = http.response_tx.clone();
+                let notify_fd = http.notify_tx;
+
+                std::thread::spawn(move || {
+                    let result = do_http_request(
+                        &url,
+                        &method,
+                        &headers,
+                        &body,
+                        basic_auth.as_ref(),
+                    );
+                    let _ = tx.send(HttpPendingResponse { callback, result });
+                    pipe_notify(notify_fd);
+                });
             }
         }
     }

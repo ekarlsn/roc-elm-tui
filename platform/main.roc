@@ -5,6 +5,7 @@ platform ""
 	exposes [
 		Subscriptions,
 		Effect,
+		Http,
 		TcpStream,
 		Terminal,
 		TerminalSettings,
@@ -25,6 +26,7 @@ platform ""
 		"make_event_from_tcp_connected": make_event_from_tcp_connected,
 		"make_event_from_tcp_disconnected": make_event_from_tcp_disconnected,
 		"make_event_from_tcp_receive": make_event_from_tcp_receive,
+		"make_event_from_http_response": make_event_from_http_response,
 	}
 	hosted { # Roc calling Rust
 	}
@@ -43,6 +45,7 @@ import Application
 import Terminal
 import TcpStream
 import Context
+import Http
 import ansi.ANSI
 
 init_for_host : Context, List(Str) -> { m : Box(Model), sub : Subscriptions, effects : List(Effect) }
@@ -112,4 +115,10 @@ make_event_from_tcp_receive : Box((TcpStream, List(U8) -> Event)), U64, List(U8)
 make_event_from_tcp_receive = |boxed_fn, stream_id, data| {
 	fn = Box.unbox(boxed_fn)
 	Box.box(fn(TcpStream.new(stream_id), data))
+}
+
+make_event_from_http_response : Box(Http.HttpResponse -> Event), Http.HttpResponse -> Box(Event)
+make_event_from_http_response = |boxed_fn, response| {
+	fn = Box.unbox(boxed_fn)
+	Box.box(fn(response))
 }
