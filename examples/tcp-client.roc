@@ -38,8 +38,8 @@ server_address = "127.0.0.1"
 server_port : U16
 server_port = 8080.U16
 
-init : Context, List(Str) -> { m : Model, sub : Subscriptions(Event), effects : List(Effect) }
-init = |_ctx, _args| {
+init : Dict(Str, Str), Context, List(Str) -> { m : Model, sub : Subscriptions(Event), effects : List(Effect) }
+init = |_env, _ctx, _args| {
 	m = {
 		connection: NotConnected,
 		messages: [],

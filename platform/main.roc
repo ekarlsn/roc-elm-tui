@@ -28,6 +28,8 @@ platform ""
 		"make_event_from_tcp_connected": make_event_from_tcp_connected,
 		"make_event_from_tcp_disconnected": make_event_from_tcp_disconnected,
 		"make_event_from_tcp_receive": make_event_from_tcp_receive,
+
+		# Main TEA functions
 		"roc_init": init_for_host,
 		"roc_update": update_for_host,
 		"roc_view": view_for_host,
@@ -53,10 +55,11 @@ import Http
 import InternalHttp
 import ansi.ANSI
 
-init_for_host : Context, List(Str) -> { m : Box(Model), sub : Subscriptions, effects : List(Effect) }
-init_for_host = |ctx, args| {
+init_for_host : List((Str, Str)), Context, List(Str) -> { m : Box(Model), sub : Subscriptions, effects : List(Effect) }
+init_for_host = |env, ctx, args| {
 	init_fn = application.init
-	result = init_fn(ctx, args)
+	env_dict = Dict.from_list(env)
+	result = init_fn(env_dict, ctx, args)
 	boxed_model = Box.box(result.m)
 	{ m: boxed_model, sub: result.sub, effects: result.effects }
 }

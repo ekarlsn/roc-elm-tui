@@ -1571,6 +1571,33 @@ const _: () = assert!(core::mem::size_of::<AnonStruct49e84beb0bd7e48f>() == 16, 
 #[cfg(target_pointer_width = "32")]
 const _: () = assert!(core::mem::align_of::<AnonStruct49e84beb0bd7e48f>() == 8, "AnonStruct49e84beb0bd7e48f alignment mismatch");
 
+/// Element type for __AnonStruct_77eaba63dfee299d
+#[cfg(target_pointer_width = "32")]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct AnonStruct77eaba63dfee299d {
+    pub _0: RocStr,
+    pub _1: RocStr,
+}
+
+/// Element type for __AnonStruct_77eaba63dfee299d
+#[cfg(not(target_pointer_width = "32"))]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct AnonStruct77eaba63dfee299d {
+    pub _0: RocStr,
+    pub _1: RocStr,
+}
+
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::size_of::<AnonStruct77eaba63dfee299d>() == 48, "AnonStruct77eaba63dfee299d size mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::align_of::<AnonStruct77eaba63dfee299d>() == 8, "AnonStruct77eaba63dfee299d alignment mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::size_of::<AnonStruct77eaba63dfee299d>() == 24, "AnonStruct77eaba63dfee299d size mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::align_of::<AnonStruct77eaba63dfee299d>() == 4, "AnonStruct77eaba63dfee299d alignment mismatch");
+
 /// Element type for Context
 #[cfg(target_pointer_width = "32")]
 #[repr(C)]
@@ -2450,6 +2477,7 @@ const _: () = assert!(core::mem::offset_of!(ViewForHostResult, tag) == 12, "View
 
 pub type NetworkErrorOrResponseResponse = AnonStructA14cd3b7d5755441;
 pub type NetworkErrorOrResponseResponseHeaders = AnonStruct82a96c5d55d63488;
+pub type InitForHostArg0 = AnonStruct77eaba63dfee299d;
 pub type InitForHost = AnonStruct9feff2174aec4818;
 pub type SubscriptionsTimerResult = TryType79;
 pub type SubscriptionsTimerResultPayload = TryType79Payload;
@@ -3099,6 +3127,37 @@ impl AnonStruct49e84beb0bd7e48f {
     }
 }
 
+impl AnonStruct77eaba63dfee299d {
+    /// Recursively decrement Roc-owned fields.
+    ///
+    /// # Safety
+    /// `self` must own one live Roc reference for each refcounted field.
+    pub unsafe fn decref(self, roc_host: &RocHost) {
+        let value = self;
+        unsafe { value._0.decref(roc_host); }
+        unsafe { value._1.decref(roc_host); }
+    }
+
+    /// Increment Roc-owned fields.
+    ///
+    /// # Safety
+    /// `self` must point at live Roc allocations. The retained references must
+    /// be balanced by later decrefs.
+    pub unsafe fn incref(self, amount: isize) {
+        let value = self;
+        unsafe { value._0.incref(amount); }
+        unsafe { value._1.incref(amount); }
+    }
+}
+
+pub struct AnonStruct77eaba63dfee299dRelease;
+
+unsafe impl RocRelease<AnonStruct77eaba63dfee299d> for AnonStruct77eaba63dfee299dRelease {
+    unsafe fn release(value: AnonStruct77eaba63dfee299d, roc_host: &RocHost) {
+        unsafe { value.decref(roc_host); }
+    }
+}
+
 impl Context {
     /// Recursively decrement Roc-owned fields.
     ///
@@ -3224,6 +3283,17 @@ pub unsafe fn decref_list_of_anon_struct82a96c5d55d63488(value: RocList<AnonStru
 /// `value` must own one live Roc list reference.
 pub unsafe fn decref_list_of_effect(value: RocList<Effect>, roc_host: &RocHost) {
     unsafe { value.release_with::<EffectRelease>(roc_host); }
+}
+
+/// Release one owned reference to a `RocList<AnonStruct77eaba63dfee299d>`.
+///
+/// The allocation's final reference is claimed atomically before any element
+/// is read, so concurrent owners cannot skip or duplicate element teardown.
+///
+/// # Safety
+/// `value` must own one live Roc list reference.
+pub unsafe fn decref_list_of_anon_struct77eaba63dfee299d(value: RocList<AnonStruct77eaba63dfee299d>, roc_host: &RocHost) {
+    unsafe { value.release_with::<AnonStruct77eaba63dfee299dRelease>(roc_host); }
 }
 
 /// Release one owned reference to a `RocList<RocStr>`.
@@ -3468,7 +3538,7 @@ unsafe extern "C" {
     pub fn make_event_from_tcp_receive(arg0: RocErasedCallable, arg1: u64, arg2: RocListWith<u8, false>) -> RocBox;
 
     /// Entrypoint: init_for_host
-    pub fn roc_init(arg0: Context, arg1: RocList<RocStr>) -> AnonStruct9feff2174aec4818;
+    pub fn roc_init(arg0: RocList<AnonStruct77eaba63dfee299d>, arg1: Context, arg2: RocList<RocStr>) -> AnonStruct9feff2174aec4818;
 
     /// Entrypoint: update_for_host
     pub fn roc_update(arg0: Context, arg1: RocBox, arg2: RocBox) -> AnonStruct9feff2174aec4818;

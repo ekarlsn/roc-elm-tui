@@ -27,8 +27,8 @@ Event : [
 input_to_event : ANSI.Input -> Event
 input_to_event = |input| UserTyped(input)
 
-init : Context, List(Str) -> { m : Model, sub : Subscriptions, effects : List(Effect) }
-init = |ctx, _args| {
+init : Dict(Str, Str), Context, List(Str) -> { m : Model, sub : Subscriptions, effects : List(Effect) }
+init = |_env, ctx, _args| {
 	{
 		m: { count: 0, timer: 0 },
 		sub: Subscriptions.{

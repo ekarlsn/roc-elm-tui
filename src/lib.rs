@@ -490,7 +490,20 @@ pub fn rust_main(_argc: i32, _argv: *const *const c_char) -> std::io::Result<i32
     };
 
     let ctx = make_context();
-    let result = unsafe { roc_init(ctx, RocList::<RocStr>::empty()) };
+
+    let env_strings = std::env::vars().collect::<Vec<(String, String)>>();
+    let env_roc_str = env_strings
+        .into_iter()
+        .map(|(k, v)| InitForHostArg0 {
+            _0: RocStr::from_str(&k, &roc_host),
+            _1: RocStr::from_str(&v, &roc_host),
+        })
+        .collect::<Vec<InitForHostArg0>>();
+
+    let env: RocList<InitForHostArg0> =
+        unsafe { RocList::from_slice(env_roc_str.as_slice(), &roc_host) };
+
+    let result = unsafe { roc_init(env, ctx, RocList::<RocStr>::empty()) };
     let init_effects = result.effects;
     let mut current_model = result.m;
     let mut current_subs = result.sub;

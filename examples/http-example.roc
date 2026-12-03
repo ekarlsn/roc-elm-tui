@@ -36,8 +36,8 @@ input_to_event = |input| UserTyped(input)
 http_result_to_event : Http.Result -> Event
 http_result_to_event = |result| GotHttpResult(result)
 
-init : Context, List(Str) -> { m : Model, sub : Subscriptions, effects : List(Effect) }
-init = |_ctx, _args| {
+init : Dict(Str, Str), Context, List(Str) -> { m : Model, sub : Subscriptions, effects : List(Effect) }
+init = |_env, _ctx, _args| {
 	m: { status: Loading },
 	sub: active_subs,
 	effects: [

@@ -1,7 +1,7 @@
 ## Greet a name supplied as a native command-line argument.
-app [Model, Event, application] {
-	pf: platform "../platform/main.roc",
+app [Event, Model, application] {
 	ansi: "https://github.com/lukewilliamboswell/roc-ansi/releases/download/0.13.0/JXLM47L6CzrLXB5HBfqc27VnU6CD4jMm5Mk6dgbbovL.tar.zst",
+	pf: platform "../platform/main.roc",
 }
 
 import ansi.ANSI
@@ -27,17 +27,20 @@ Event : [
 	UserTyped(ANSI.Input),
 ]
 
-init : Context, List(Str) -> { m : Model, sub : Subscriptions, effects : List(Effect) }
-init = |ctx, _args| {
-	m: { name: "Test WattApp", cursorPos: 0, timer: ctx.now_nanos + 1_000_000_000 },
-	sub: Subscriptions.{
-		stdin: Ok(Box.box(input_to_event)),
-		accept_tcp_connection: Err(NotSubscribed),
-		tcp_connect: Err(NotSubscribed),
-		tcp_receive: Err(NotSubscribed),
-		timer: Err(NotSubscribed),
-	},
-	effects: [],
+init : Dict(Str, Str), Context, List(Str) -> { m : Model, sub : Subscriptions, effects : List(Effect) }
+init = |env, ctx, _args| {
+    title = env.get("TITLE") |> Try.ok_or("Basic Elm Tui Example")
+    {
+    	m: { name: title, cursorPos: 0, timer: ctx.now_nanos + 1_000_000_000 },
+    	sub: Subscriptions.{
+    		stdin: Ok(Box.box(input_to_event)),
+    		accept_tcp_connection: Err(NotSubscribed),
+    		tcp_connect: Err(NotSubscribed),
+    		tcp_receive: Err(NotSubscribed),
+    		timer: Err(NotSubscribed),
+    	},
+    	effects: [],
+    }
 }
 
 update : Context, Model, Event -> { m : Model, sub : Subscriptions, effects : List(Effect) }
@@ -50,18 +53,14 @@ update = |_ctx, model, event| {
 	}
 	{
 		m: new_model,
-		sub: if (quit) {
-			Subscriptions.none
-		} else {
-			Subscriptions.{
+		sub: Subscriptions.{
 				stdin: Ok(Box.box(input_to_event)),
 				accept_tcp_connection: Err(NotSubscribed),
 				tcp_connect: Err(NotSubscribed),
 				tcp_receive: Err(NotSubscribed),
 				timer: Err(NotSubscribed),
-			}
-		},
-		effects: [],
+			},
+		effects: if quit { [ Exit(0) ] } else { [] },
 	}
 }
 
@@ -80,7 +79,7 @@ view = |_settings, model| {
 		].map_with_index(
 			|item, index| {
 				i = index |> U64.to_u16_wrap
-				if (i == model.cursorPos) {
+				if i == model.cursorPos {
 					List.concat(selected, item)
 				} else {
 					List.concat(base, item)
