@@ -13,13 +13,5 @@ Effect(event) := [
 	HttpSend({ on_response : Box(InternalHttp.ResultFromHost -> event), request : InternalHttp.RequestToHost }),
 	Exit(U16),
 ].{
-	is_eq : Effect, Effect -> Bool
-	is_eq = |lhs, rhs| match (lhs, rhs) {
-		(Print(s), Print(t)) => s == t
-		(WriteToFile(s), WriteToFile(t)) => s == t
-		(TcpSend(s), TcpSend(t)) => s == t
-		(HttpSend(s), HttpSend(t)) => s.request == t.request
-		(Exit(s), Exit(t)) => s == t
-		_ => Bool.False
-	}
+	is_eq : _
 }
