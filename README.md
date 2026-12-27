@@ -53,6 +53,8 @@ Returning `Subscriptions.none` from `update` exits the application cleanly.
 | ------------------------------------------ | ------------------------------------------------------------------- |
 | `Print(Str)`                               | Write a string to stdout                                            |
 | `WriteToFile({ filename, content, mode })` | Write bytes to a file; `mode` is `Truncate` (overwrite) or `Append` |
+| `ReadFile({ filename, on_result })`        | Read a file's bytes; use `File.read` to build it                    |
+| `ListFiles({ path, mode, on_result })`     | List a directory; `mode` is `Shallow` or `Recursive` (never follows symlinks); use `File.list` to build it |
 | `TcpSend({ stream, data })`                | Send bytes over a TCP stream                                        |
 | `Exit(U16)`                                | Exit the application with an exit code                              |
 
@@ -67,6 +69,7 @@ The [examples](examples/) directory contains runnable apps:
 | `tcp-echo-server.roc`    | TCP server that echoes received bytes back to all connected clients                           |
 | `tcp-client.roc`         | TCP client that connects to multiple servers, sends messages on keypress and displays replies |
 | `write-file-example.roc` | Writes keypresses to a file using `Append` and `Truncate` modes                               |
+| `file-example.roc`       | Lists a directory (shallow or recursive) and reads a file with `File.list` / `File.read`      |
 
 Build the platform first (see [CONTRIBUTING.md](CONTRIBUTING.md)), then run an example:
 

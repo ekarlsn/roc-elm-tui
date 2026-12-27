@@ -6,6 +6,7 @@ platform ""
 		Application,
 		Context,
 		Effect,
+		File,
 		Http,
 		Subscriptions,
 		TcpStream,
@@ -21,7 +22,9 @@ platform ""
 	}
 	provides { # Rust calling Roc
 		"make_event_from_http_response": make_event_from_http_response,
+		"make_event_from_list_files_result": make_event_from_list_files_result,
 		"make_event_from_list_u8": make_event_from_list_u8,
+		"make_event_from_read_file_result": make_event_from_read_file_result,
 
 		# Helpers for making events
 		"make_event_from_str": make_event_from_str,
@@ -52,7 +55,9 @@ import Terminal
 import TcpStream
 import Context
 import Http
+import File
 import InternalHttp
+import InternalFile
 import ansi.ANSI
 
 init_for_host : List((Str, Str)), Context, List(Str) -> { m : Box(Model), sub : Subscriptions, effects : List(Effect) }
@@ -129,4 +134,16 @@ make_event_from_http_response : Box(InternalHttp.ResultFromHost -> Event), Inter
 make_event_from_http_response = |boxed_fn, response| {
 	fn = Box.unbox(boxed_fn)
 	Box.box(fn(response))
+}
+
+make_event_from_read_file_result : Box(InternalFile.ReadResultFromHost -> Event), InternalFile.ReadResultFromHost -> Box(Event)
+make_event_from_read_file_result = |boxed_fn, result| {
+	fn = Box.unbox(boxed_fn)
+	Box.box(fn(result))
+}
+
+make_event_from_list_files_result : Box(InternalFile.ListResultFromHost -> Event), InternalFile.ListResultFromHost -> Box(Event)
+make_event_from_list_files_result = |boxed_fn, result| {
+	fn = Box.unbox(boxed_fn)
+	Box.box(fn(result))
 }

@@ -617,6 +617,139 @@ fn build_roc_http_response(result: HttpRawResult, roc_host: &RocHost) -> Network
 }
 
 // ---------------------------------------------------------------------------
+// File system support (ReadFile / ListFiles)
+// ---------------------------------------------------------------------------
+
+/// Raw (non-Roc) result of a file system operation, produced by a background thread.
+enum FsRawResult {
+    Read(Result<Vec<u8>, String>),
+    List(Result<Vec<String>, String>),
+}
+
+/// Pending file system result waiting to be turned into a Roc event on the main thread.
+struct FsPending {
+    callback: SendableCallback,
+    result: FsRawResult,
+}
+
+/// State for outstanding file system requests, owned by the main loop.
+struct FsState {
+    result_rx: mpsc::Receiver<FsPending>,
+    result_tx: mpsc::Sender<FsPending>,
+    /// Read end of a Unix notification pipe — polled alongside stdin.
+    notify_rx: i32,
+    /// Write end of the pipe — written by worker threads to wake the poll loop.
+    notify_tx: i32,
+}
+
+impl Drop for FsState {
+    fn drop(&mut self) {
+        unsafe {
+            libc::close(self.notify_rx);
+            libc::close(self.notify_tx);
+        }
+    }
+}
+
+fn create_fs_state() -> FsState {
+    let (tx, rx) = mpsc::channel();
+    let mut pipe_fds = [0i32; 2];
+    unsafe { libc::pipe(pipe_fds.as_mut_ptr()) };
+    FsState {
+        result_rx: rx,
+        result_tx: tx,
+        notify_rx: pipe_fds[0],
+        notify_tx: pipe_fds[1],
+    }
+}
+
+/// Read the whole file as bytes.
+fn read_file(filename: &str) -> Result<Vec<u8>, String> {
+    std::fs::read(filename).map_err(|e| format!("failed to read {}: {}", filename, e))
+}
+
+/// List the entries below `root`, as `root` joined with each entry name.
+/// With `recursive`, directories are descended into at any depth. Symlinks are
+/// listed but never followed. The result is sorted.
+fn list_files(root: &str, recursive: bool) -> Result<Vec<String>, String> {
+    let mut found: Vec<String> = Vec::new();
+    // Explicit stack rather than recursion so deep trees cannot overflow it.
+    let mut pending = vec![std::path::PathBuf::from(root)];
+    while let Some(dir) = pending.pop() {
+        let read_dir = std::fs::read_dir(&dir)
+            .map_err(|e| format!("failed to list {}: {}", dir.display(), e))?;
+        for entry in read_dir {
+            let entry = entry.map_err(|e| format!("failed to list {}: {}", dir.display(), e))?;
+            let path = entry.path();
+            found.push(path.to_string_lossy().into_owned());
+            // `DirEntry::file_type` does not follow symlinks.
+            let is_real_dir = entry.file_type().map(|t| t.is_dir()).unwrap_or(false);
+            if recursive && is_real_dir {
+                pending.push(path);
+            }
+        }
+    }
+    found.sort();
+    Ok(found)
+}
+
+/// Convert a raw file system result into the Roc event for its callback.
+/// Ownership of the callback is transferred to Roc.
+fn fs_result_roc_event(pending: FsPending, roc_host: &RocHost) -> *mut c_void {
+    match pending.result {
+        FsRawResult::Read(result) => {
+            let roc_result = match result {
+                Ok(bytes) => {
+                    let contents = unsafe { RocListWith::<u8, false>::from_slice(&bytes, roc_host) };
+                    ContentsOrReadError {
+                        payload: ContentsOrReadErrorPayload {
+                            contents: ManuallyDrop::new(contents),
+                        },
+                        tag: ContentsOrReadErrorTag::Contents,
+                    }
+                }
+                Err(msg) => ContentsOrReadError {
+                    payload: ContentsOrReadErrorPayload {
+                        read_error: ManuallyDrop::new(RocStr::from_str(&msg, roc_host)),
+                    },
+                    tag: ContentsOrReadErrorTag::ReadError,
+                },
+            };
+            unsafe { make_event_from_read_file_result(pending.callback.0, roc_result) }
+        }
+        FsRawResult::List(result) => {
+            let roc_result = match result {
+                Ok(paths) => {
+                    let list = if paths.is_empty() {
+                        RocListWith::<RocStr, true>::empty()
+                    } else {
+                        let list =
+                            unsafe { RocListWith::<RocStr, true>::allocate(paths.len(), roc_host) };
+                        for (i, path) in paths.iter().enumerate() {
+                            unsafe { list.elements.add(i).write(RocStr::from_str(path, roc_host)) };
+                        }
+                        list
+                    };
+                    EntriesOrListError {
+                        payload: EntriesOrListErrorPayload {
+                            entries: ManuallyDrop::new(list),
+                        },
+                        tag: EntriesOrListErrorTag::Entries,
+                    }
+                }
+                Err(msg) => EntriesOrListError {
+                    payload: EntriesOrListErrorPayload {
+                        list_error: ManuallyDrop::new(RocStr::from_str(&msg, roc_host)),
+                    },
+                    tag: EntriesOrListErrorTag::ListError,
+                },
+            };
+            unsafe { make_event_from_list_files_result(pending.callback.0, roc_result) }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
 // Utility
 // ---------------------------------------------------------------------------
 
@@ -692,8 +825,9 @@ pub fn rust_main(_argc: i32, _argv: *const *const c_char) -> std::io::Result<i32
 
     // HTTP state is always initialized; background threads are spawned on demand.
     let http = create_http_state();
+    let fs = create_fs_state();
 
-    if let Some(code) = handle_effects(init_effects.as_slice(), &mut tcp, &http, &roc_host) {
+    if let Some(code) = handle_effects(init_effects.as_slice(), &mut tcp, &http, &fs, &roc_host) {
         cleanup_terminal(&mut stdout);
         return Ok(code as i32);
     }
@@ -717,7 +851,7 @@ pub fn rust_main(_argc: i32, _argv: *const *const c_char) -> std::io::Result<i32
             ViewForHostResultTag::Err => {}
         }
 
-        let event = match wait_for_next_event(&current_subs, &mut tcp, &http, &roc_host) {
+        let event = match wait_for_next_event(&current_subs, &mut tcp, &http, &fs, &roc_host) {
             Some(e) => e,
             None => {
                 cleanup_terminal(&mut stdout);
@@ -727,9 +861,13 @@ pub fn rust_main(_argc: i32, _argv: *const *const c_char) -> std::io::Result<i32
 
         let ctx = make_context();
         let update_result = unsafe { roc_update(ctx, current_model, event) };
-        if let Some(code) =
-            handle_effects(update_result.effects.as_slice(), &mut tcp, &http, &roc_host)
-        {
+        if let Some(code) = handle_effects(
+            update_result.effects.as_slice(),
+            &mut tcp,
+            &http,
+            &fs,
+            &roc_host,
+        ) {
             cleanup_terminal(&mut stdout);
             return Ok(code as i32);
         }
@@ -748,6 +886,7 @@ fn wait_for_next_event(
     subs: &Subscriptions,
     tcp: &mut TcpState,
     http: &HttpState,
+    fs: &FsState,
     roc_host: &RocHost,
 ) -> Option<*mut c_void> {
     let has_stdin = matches!(subs.stdin.tag, SubscriptionsStdinResultTag::Ok);
@@ -780,8 +919,17 @@ fn wait_for_next_event(
         revents: 0,
     });
 
+    // File system pipe is always polled so ReadFile/ListFiles results are
+    // delivered even when no other subscriptions are active.
+    poll_fds.push(libc::pollfd {
+        fd: fs.notify_rx,
+        events: libc::POLLIN,
+        revents: 0,
+    });
+
     let tcp_fd_idx = if has_stdin { 1 } else { 0 };
     let http_fd_idx = tcp_fd_idx + 1;
+    let fs_fd_idx = http_fd_idx + 1;
 
     loop {
         // Check if timer has fired
@@ -859,6 +1007,25 @@ fn wait_for_next_event(
             }
 
             if let Some(f) = poll_fds.get_mut(http_fd_idx) {
+                f.revents = 0;
+            }
+            continue;
+        }
+
+        // --- File system notification pipe ---
+        if poll_fds
+            .get(fs_fd_idx)
+            .map_or(false, |f| f.revents & libc::POLLIN != 0)
+        {
+            // Drain one notification byte.
+            let mut byte = [0u8; 1];
+            unsafe { libc::read(fs.notify_rx, byte.as_mut_ptr() as _, 1) };
+
+            if let Ok(pending) = fs.result_rx.try_recv() {
+                return Some(fs_result_roc_event(pending, roc_host));
+            }
+
+            if let Some(f) = poll_fds.get_mut(fs_fd_idx) {
                 f.revents = 0;
             }
             continue;
@@ -974,6 +1141,7 @@ fn handle_effects(
     effects: &[Effect],
     tcp: &mut TcpState,
     http: &HttpState,
+    fs: &FsState,
     roc_host: &RocHost,
 ) -> Option<u16> {
     for effect in effects {
@@ -991,6 +1159,41 @@ fn handle_effects(
                 if let Err(e) = write_to_file(filename, p.content.as_slice(), p.mode) {
                     eprintln!("WriteToFile: error writing {}: {}", filename, e);
                 }
+            }
+            EffectTag::ReadFile => {
+                let mut effect_copy = *effect;
+                let payload = unsafe { effect_copy.take_payload_read_file_unchecked() };
+
+                let filename = payload.filename.as_str().to_owned();
+                // The callback is not released here; it travels with the
+                // result and is handed to Roc when the event is built.
+                unsafe { payload.filename.decref(roc_host) };
+                let callback = SendableCallback(payload.on_result);
+
+                let tx = fs.result_tx.clone();
+                let notify_fd = fs.notify_tx;
+                std::thread::spawn(move || {
+                    let result = FsRawResult::Read(read_file(&filename));
+                    let _ = tx.send(FsPending { callback, result });
+                    pipe_notify(notify_fd);
+                });
+            }
+            EffectTag::ListFiles => {
+                let mut effect_copy = *effect;
+                let payload = unsafe { effect_copy.take_payload_list_files_unchecked() };
+
+                let path = payload.path.as_str().to_owned();
+                let recursive = matches!(payload.mode, RecursiveOrShallow::Recursive);
+                unsafe { payload.path.decref(roc_host) };
+                let callback = SendableCallback(payload.on_result);
+
+                let tx = fs.result_tx.clone();
+                let notify_fd = fs.notify_tx;
+                std::thread::spawn(move || {
+                    let result = FsRawResult::List(list_files(&path, recursive));
+                    let _ = tx.send(FsPending { callback, result });
+                    pipe_notify(notify_fd);
+                });
             }
             EffectTag::TcpSend => {
                 let payload = unsafe { effect.borrow_payload_tcp_send_unchecked() };
