@@ -2476,8 +2476,8 @@ const _: () = assert!(core::mem::offset_of!(ViewForHostResult, tag) == 12, "View
 // Platform Type Aliases
 
 pub type NetworkErrorOrResponseResponse = AnonStructA14cd3b7d5755441;
-pub type NetworkErrorOrResponseResponseHeaders = AnonStruct82a96c5d55d63488;
-pub type InitForHostArg0 = AnonStruct77eaba63dfee299d;
+pub type NetworkErrorOrResponseResponseHeaders = RocList<AnonStruct82a96c5d55d63488>;
+pub type InitForHostArg0 = RocList<AnonStruct77eaba63dfee299d>;
 pub type InitForHost = AnonStruct9feff2174aec4818;
 pub type SubscriptionsTimerResult = TryType79;
 pub type SubscriptionsTimerResultPayload = TryType79Payload;
@@ -2497,9 +2497,7 @@ pub type SubscriptionsTcpConnectOk = AnonStruct4399ce1c7a97b829;
 pub type SubscriptionsTcpReceiveResult = TryType62;
 pub type SubscriptionsTcpReceiveResultPayload = TryType62Payload;
 pub type SubscriptionsTcpReceiveResultTag = TryType62Tag;
-pub type InitForHostEffects = Effect;
-pub type InitForHostEffectsPayload = EffectPayload;
-pub type InitForHostEffectsTag = EffectTag;
+pub type InitForHostEffects = RocList<Effect>;
 pub type InitForHostEffectsHttpSend = AnonStruct6b43aa53c849bcdb;
 pub type InitForHostEffectsTcpSend = AnonStruct3b1714e0f1aad535;
 pub type InitForHostEffectsWriteToFile = AnonStructBba21047290b1d3a;
@@ -2507,11 +2505,9 @@ pub type EffectHttpSend = AnonStruct6b43aa53c849bcdb;
 pub type EffectTcpSend = AnonStruct3b1714e0f1aad535;
 pub type EffectWriteToFile = AnonStructBba21047290b1d3a;
 pub type EffectHttpSendRequest = AnonStructFd681ce87ace6502;
-pub type EffectHttpSendRequestHeaders = AnonStruct82a96c5d55d63488;
+pub type EffectHttpSendRequestHeaders = RocList<AnonStruct82a96c5d55d63488>;
 pub type UpdateForHost = AnonStruct9feff2174aec4818;
-pub type UpdateForHostEffects = Effect;
-pub type UpdateForHostEffectsPayload = EffectPayload;
-pub type UpdateForHostEffectsTag = EffectTag;
+pub type UpdateForHostEffects = RocList<Effect>;
 pub type UpdateForHostEffectsHttpSend = AnonStruct6b43aa53c849bcdb;
 pub type UpdateForHostEffectsTcpSend = AnonStruct3b1714e0f1aad535;
 pub type UpdateForHostEffectsWriteToFile = AnonStructBba21047290b1d3a;

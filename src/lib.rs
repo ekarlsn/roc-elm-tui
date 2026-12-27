@@ -494,13 +494,13 @@ pub fn rust_main(_argc: i32, _argv: *const *const c_char) -> std::io::Result<i32
     let env_strings = std::env::vars().collect::<Vec<(String, String)>>();
     let env_roc_str = env_strings
         .into_iter()
-        .map(|(k, v)| InitForHostArg0 {
+        .map(|(k, v)| AnonStruct77eaba63dfee299d {
             _0: RocStr::from_str(&k, &roc_host),
             _1: RocStr::from_str(&v, &roc_host),
         })
-        .collect::<Vec<InitForHostArg0>>();
+        .collect::<Vec<AnonStruct77eaba63dfee299d>>();
 
-    let env: RocList<InitForHostArg0> =
+    let env: RocList<AnonStruct77eaba63dfee299d> =
         unsafe { RocList::from_slice(env_roc_str.as_slice(), &roc_host) };
 
     let result = unsafe { roc_init(env, ctx, RocList::<RocStr>::empty()) };
