@@ -1422,34 +1422,34 @@ const _: () = assert!(core::mem::size_of::<TcpStream>() == 8, "TcpStream size mi
 #[cfg(target_pointer_width = "32")]
 const _: () = assert!(core::mem::align_of::<TcpStream>() == 8, "TcpStream alignment mismatch");
 
-/// Element type for __AnonStruct_b313c8576884e5da
+/// Element type for __AnonStruct_20d52d87aa72fb0b
 #[cfg(target_pointer_width = "32")]
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct AnonStructB313c8576884e5da {
-    pub content: RocStr,
+pub struct AnonStruct20d52d87aa72fb0b {
+    pub content: RocListWith<u8, false>,
     pub filename: RocStr,
     pub mode: AppendOrTruncate,
 }
 
-/// Element type for __AnonStruct_b313c8576884e5da
+/// Element type for __AnonStruct_20d52d87aa72fb0b
 #[cfg(not(target_pointer_width = "32"))]
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct AnonStructB313c8576884e5da {
-    pub content: RocStr,
+pub struct AnonStruct20d52d87aa72fb0b {
+    pub content: RocListWith<u8, false>,
     pub filename: RocStr,
     pub mode: AppendOrTruncate,
 }
 
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::size_of::<AnonStructB313c8576884e5da>() == 56, "AnonStructB313c8576884e5da size mismatch");
+const _: () = assert!(core::mem::size_of::<AnonStruct20d52d87aa72fb0b>() == 56, "AnonStruct20d52d87aa72fb0b size mismatch");
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::align_of::<AnonStructB313c8576884e5da>() == 8, "AnonStructB313c8576884e5da alignment mismatch");
+const _: () = assert!(core::mem::align_of::<AnonStruct20d52d87aa72fb0b>() == 8, "AnonStruct20d52d87aa72fb0b alignment mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::size_of::<AnonStructB313c8576884e5da>() == 28, "AnonStructB313c8576884e5da size mismatch");
+const _: () = assert!(core::mem::size_of::<AnonStruct20d52d87aa72fb0b>() == 28, "AnonStruct20d52d87aa72fb0b size mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::align_of::<AnonStructB313c8576884e5da>() == 4, "AnonStructB313c8576884e5da alignment mismatch");
+const _: () = assert!(core::mem::align_of::<AnonStruct20d52d87aa72fb0b>() == 4, "AnonStruct20d52d87aa72fb0b alignment mismatch");
 
 /// Element type for Subscriptions
 #[cfg(target_pointer_width = "32")]
@@ -1797,7 +1797,7 @@ pub union EffectPayload {
     pub http_send: core::mem::ManuallyDrop<AnonStruct6b43aa53c849bcdb>,
     pub print: core::mem::ManuallyDrop<RocStr>,
     pub tcp_send: core::mem::ManuallyDrop<AnonStruct3b1714e0f1aad535>,
-    pub write_to_file: core::mem::ManuallyDrop<AnonStructB313c8576884e5da>,
+    pub write_to_file: core::mem::ManuallyDrop<AnonStruct20d52d87aa72fb0b>,
 }
 
 #[cfg(target_pointer_width = "32")]
@@ -1974,8 +1974,8 @@ impl Effect {
     /// # Safety
     /// `self.tag` must be `EffectTag::WriteToFile` and the payload must still be initialized.
     #[cfg(target_pointer_width = "32")]
-    pub unsafe fn borrow_payload_write_to_file_unchecked(&self) -> &AnonStructB313c8576884e5da {
-        unsafe { &*(&raw const self.payload).cast::<AnonStructB313c8576884e5da>() }
+    pub unsafe fn borrow_payload_write_to_file_unchecked(&self) -> &AnonStruct20d52d87aa72fb0b {
+        unsafe { &*(&raw const self.payload).cast::<AnonStruct20d52d87aa72fb0b>() }
     }
 
     /// Borrow the `WriteToFile` payload without creating another owner.
@@ -1983,8 +1983,8 @@ impl Effect {
     /// # Safety
     /// `self.tag` must be `EffectTag::WriteToFile` and the payload must still be initialized.
     #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn borrow_payload_write_to_file_unchecked(&self) -> &AnonStructB313c8576884e5da {
-        unsafe { &*(&self.payload.write_to_file as *const core::mem::ManuallyDrop<AnonStructB313c8576884e5da> as *const AnonStructB313c8576884e5da) }
+    pub unsafe fn borrow_payload_write_to_file_unchecked(&self) -> &AnonStruct20d52d87aa72fb0b {
+        unsafe { &*(&self.payload.write_to_file as *const core::mem::ManuallyDrop<AnonStruct20d52d87aa72fb0b> as *const AnonStruct20d52d87aa72fb0b) }
     }
 
     /// Move the `WriteToFile` payload out of one owned tag-union shell.
@@ -1992,8 +1992,8 @@ impl Effect {
     /// # Safety
     /// `self.tag` must be `EffectTag::WriteToFile`. After this call, `self` is logically uninitialized and must not be read or destroyed.
     #[cfg(target_pointer_width = "32")]
-    pub unsafe fn take_payload_write_to_file_unchecked(&mut self) -> AnonStructB313c8576884e5da {
-        unsafe { core::ptr::read((&raw const self.payload).cast::<AnonStructB313c8576884e5da>()) }
+    pub unsafe fn take_payload_write_to_file_unchecked(&mut self) -> AnonStruct20d52d87aa72fb0b {
+        unsafe { core::ptr::read((&raw const self.payload).cast::<AnonStruct20d52d87aa72fb0b>()) }
     }
 
     /// Move the `WriteToFile` payload out of one owned tag-union shell.
@@ -2001,7 +2001,7 @@ impl Effect {
     /// # Safety
     /// `self.tag` must be `EffectTag::WriteToFile`. After this call, `self` is logically uninitialized and must not be read or destroyed.
     #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn take_payload_write_to_file_unchecked(&mut self) -> AnonStructB313c8576884e5da {
+    pub unsafe fn take_payload_write_to_file_unchecked(&mut self) -> AnonStruct20d52d87aa72fb0b {
         unsafe { core::mem::ManuallyDrop::take(&mut self.payload.write_to_file) }
     }
 
@@ -2425,17 +2425,17 @@ pub type SubscriptionsTcpReceiveResultTag = TryType63Tag;
 pub type InitForHostEffects = RocList<Effect>;
 pub type InitForHostEffectsHttpSend = AnonStruct6b43aa53c849bcdb;
 pub type InitForHostEffectsTcpSend = AnonStruct3b1714e0f1aad535;
-pub type InitForHostEffectsWriteToFile = AnonStructB313c8576884e5da;
+pub type InitForHostEffectsWriteToFile = AnonStruct20d52d87aa72fb0b;
 pub type EffectHttpSend = AnonStruct6b43aa53c849bcdb;
 pub type EffectTcpSend = AnonStruct3b1714e0f1aad535;
-pub type EffectWriteToFile = AnonStructB313c8576884e5da;
+pub type EffectWriteToFile = AnonStruct20d52d87aa72fb0b;
 pub type EffectHttpSendRequest = AnonStructFd681ce87ace6502;
 pub type EffectHttpSendRequestHeaders = RocList<AnonStruct82a96c5d55d63488>;
 pub type UpdateForHost = AnonStruct9feff2174aec4818;
 pub type UpdateForHostEffects = RocList<Effect>;
 pub type UpdateForHostEffectsHttpSend = AnonStruct6b43aa53c849bcdb;
 pub type UpdateForHostEffectsTcpSend = AnonStruct3b1714e0f1aad535;
-pub type UpdateForHostEffectsWriteToFile = AnonStructB313c8576884e5da;
+pub type UpdateForHostEffectsWriteToFile = AnonStruct20d52d87aa72fb0b;
 
 // Generated Refcount Helpers
 
@@ -2763,7 +2763,7 @@ unsafe impl RocRelease<TcpStream> for TcpStreamRelease {
     }
 }
 
-impl AnonStructB313c8576884e5da {
+impl AnonStruct20d52d87aa72fb0b {
     /// Recursively decrement Roc-owned fields.
     ///
     /// # Safety
@@ -2788,10 +2788,10 @@ impl AnonStructB313c8576884e5da {
     }
 }
 
-pub struct AnonStructB313c8576884e5daRelease;
+pub struct AnonStruct20d52d87aa72fb0bRelease;
 
-unsafe impl RocRelease<AnonStructB313c8576884e5da> for AnonStructB313c8576884e5daRelease {
-    unsafe fn release(value: AnonStructB313c8576884e5da, roc_host: &RocHost) {
+unsafe impl RocRelease<AnonStruct20d52d87aa72fb0b> for AnonStruct20d52d87aa72fb0bRelease {
+    unsafe fn release(value: AnonStruct20d52d87aa72fb0b, roc_host: &RocHost) {
         unsafe { value.decref(roc_host); }
     }
 }

@@ -49,12 +49,12 @@ Returning `Subscriptions.none` from `update` exits the application cleanly.
 
 ### Effects
 
-| Effect                                     | Description                                                            |
-| ------------------------------------------ | ---------------------------------------------------------------------- |
-| `Print(Str)`                               | Write a string to stdout                                               |
-| `WriteToFile({ filename, content, mode })` | Write a string to a file; `mode` is `Truncate` (overwrite) or `Append` |
-| `TcpSend({ stream, data })`                | Send bytes over a TCP stream                                           |
-| `Exit(U16)`                                | Exit the application with an exit code                                 |
+| Effect                                     | Description                                                         |
+| ------------------------------------------ | ------------------------------------------------------------------- |
+| `Print(Str)`                               | Write a string to stdout                                            |
+| `WriteToFile({ filename, content, mode })` | Write bytes to a file; `mode` is `Truncate` (overwrite) or `Append` |
+| `TcpSend({ stream, data })`                | Send bytes over a TCP stream                                        |
+| `Exit(U16)`                                | Exit the application with an exit code                              |
 
 ## Examples
 

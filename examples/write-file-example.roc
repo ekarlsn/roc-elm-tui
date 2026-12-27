@@ -41,7 +41,7 @@ subs = Subscriptions.{
 
 ## Start the file over with a header line.
 reset_log : Str -> Effect
-reset_log = |reason| WriteToFile({ filename: log_file, content: "# ${reason}\n", mode: Truncate })
+reset_log = |reason| WriteToFile({ filename: log_file, content: Str.to_utf8("# ${reason}\n"), mode: Truncate })
 
 init : Dict(Str, Str), Context, List(Str) -> { m : Model, sub : Subscriptions(Event), effects : List(Effect) }
 init = |_env, _ctx, _args| {
@@ -70,7 +70,7 @@ update = |_ctx, model, event| {
 			{
 				m: new_model,
 				sub: subs,
-				effects: [WriteToFile({ filename: log_file, content: line, mode: Append })],
+				effects: [WriteToFile({ filename: log_file, content: Str.to_utf8(line), mode: Append })],
 			}
 		}
 	}

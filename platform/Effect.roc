@@ -6,7 +6,7 @@ Effect(event) := [
 
 	## Write `content` to `filename`, creating the file if it does not exist.
 	## `Truncate` replaces any existing content, `Append` adds to the end.
-	WriteToFile({ filename : Str, content : Str, mode : [Append, Truncate] }),
+	WriteToFile({ filename : Str, content : List(U8), mode : [Append, Truncate] }),
 	TcpSend({ stream : TcpStream, data : List(U8) }),
 
 	## To create a HttpSend effect, use [Http.send]

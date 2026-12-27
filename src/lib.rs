@@ -959,14 +959,14 @@ fn cleanup_terminal(stdout: &mut std::io::Stdout) {
 }
 
 /// Write `content` to `filename`, creating the file if needed.
-fn write_to_file(filename: &str, content: &str, mode: AppendOrTruncate) -> std::io::Result<()> {
+fn write_to_file(filename: &str, content: &[u8], mode: AppendOrTruncate) -> std::io::Result<()> {
     let mut options = OpenOptions::new();
     options.create(true);
     match mode {
         AppendOrTruncate::Append => options.append(true),
         AppendOrTruncate::Truncate => options.write(true).truncate(true),
     };
-    options.open(filename)?.write_all(content.as_bytes())
+    options.open(filename)?.write_all(content)
 }
 
 /// Process effects. Returns `Some(exit_code)` if an `Exit` effect was encountered.
@@ -988,7 +988,7 @@ fn handle_effects(
             EffectTag::WriteToFile => {
                 let p = unsafe { effect.borrow_payload_write_to_file_unchecked() };
                 let filename = p.filename.as_str();
-                if let Err(e) = write_to_file(filename, p.content.as_str(), p.mode) {
+                if let Err(e) = write_to_file(filename, p.content.as_slice(), p.mode) {
                     eprintln!("WriteToFile: error writing {}: {}", filename, e);
                 }
             }
