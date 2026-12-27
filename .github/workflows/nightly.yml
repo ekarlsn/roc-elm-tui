@@ -43,6 +43,9 @@ jobs:
           - target: arm64musl
             os: ubuntu-24.04-arm
     runs-on: ${{ matrix.os }}
+    # macOS runners are occasionally unavailable; don't block the nightly
+    # release on them. The bundle job only picks up the artifacts that exist.
+    continue-on-error: ${{ endsWith(matrix.target, 'mac') }}
     permissions:
       contents: read
     steps:
