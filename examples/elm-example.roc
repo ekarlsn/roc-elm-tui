@@ -35,7 +35,7 @@ init = |env, ctx, _args| {
     	sub: Subscriptions.{
     		stdin: Ok(Box.box(input_to_event)),
     		accept_tcp_connection: Err(NotSubscribed),
-    		tcp_connect: Err(NotSubscribed),
+    		tcp_connections: [],
     		tcp_receive: Err(NotSubscribed),
     		timer: Err(NotSubscribed),
     	},
@@ -56,7 +56,7 @@ update = |_ctx, model, event| {
 		sub: Subscriptions.{
 				stdin: Ok(Box.box(input_to_event)),
 				accept_tcp_connection: Err(NotSubscribed),
-				tcp_connect: Err(NotSubscribed),
+				tcp_connections: [],
 				tcp_receive: Err(NotSubscribed),
 				timer: Err(NotSubscribed),
 			},

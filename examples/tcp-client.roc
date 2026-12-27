@@ -1,7 +1,10 @@
-## TCP client example — connects to a remote server and sends/receives messages.
-app [Model, Event, application] {
-	pf: platform "../platform/main.roc",
+## TCP client example — keeps connections to several servers open at once.
+## Any key sends a message to every connected server; replies are shown in the log.
+## Press 1-3 to toggle a server on/off (removing it from `tcp_connections`
+## closes its connection, adding it back reconnects).
+app [Event, Model, application] {
 	ansi: "https://github.com/lukewilliamboswell/roc-ansi/releases/download/0.13.0/JXLM47L6CzrLXB5HBfqc27VnU6CD4jMm5Mk6dgbbovL.tar.zst",
+	pf: platform "../platform/main.roc",
 }
 
 import pf.TerminalSettings
@@ -18,151 +21,211 @@ application = {
 	view: view,
 }
 
+Server : {
+	address : Str,
+	port : U16,
+	enabled : Bool,
+	status : [Connecting, Connected(TcpStream), Off],
+}
+
 Model : {
-	connection : [NotConnected, Connected(TcpStream), Disconnected],
+	servers : List(Server),
 	messages : List(Str),
 	message_count : U64,
 }
 
 Event : [
-	ServerConnected(TcpStream),
-	ServerDisconnected(TcpStream),
+	ServerConnected(U64, TcpStream),
+	ServerDisconnected(U64, TcpStream),
 	MessageReceived(TcpStream, List(U8)),
 	UserInput(ANSI.Input),
 ]
 
-# Configuration for the server to connect to
-server_address : Str
-server_address = "127.0.0.1"
-
-server_port : U16
-server_port = 8080.U16
+# Servers to connect to, e.g. `roc run examples/tcp-echo-server.roc` (port 8080)
+# or `ncat -lk 8081 -e /bin/cat` for a simple echo server.
+initial_servers : List(Server)
+initial_servers = [
+	{ address: "127.0.0.1", port: 8080.U16, enabled: Bool.True, status: Connecting },
+	{ address: "127.0.0.1", port: 8081.U16, enabled: Bool.True, status: Connecting },
+	{ address: "127.0.0.1", port: 8082.U16, enabled: Bool.True, status: Connecting },
+]
 
 init : Dict(Str, Str), Context, List(Str) -> { m : Model, sub : Subscriptions(Event), effects : List(Effect) }
 init = |_env, _ctx, _args| {
 	m = {
-		connection: NotConnected,
+		servers: initial_servers,
 		messages: [],
 		message_count: 0,
 	}
-	sub = Subscriptions.{
-		stdin: Ok(Box.box(|input| UserInput(input))),
-		accept_tcp_connection: Err(NotSubscribed),
-		tcp_connect: Ok({
-			address: server_address,
-			port: server_port,
-			on_connected: Box.box(|stream| ServerConnected(stream)),
-			on_disconnected: Box.box(|stream| ServerDisconnected(stream)),
-		}),
-		tcp_receive: Ok(Box.box(|stream, data| MessageReceived(stream, data))),
-		timer: Err(NotSubscribed),
-	}
-	{ m, sub, effects: [] }
+	{ m, sub: get_subs(m), effects: [] }
 }
 
 update : Context, Model, Event -> { m : Model, sub : Subscriptions(Event), effects : List(Effect) }
 update = |_ctx, model, event| {
 	match event {
-		ServerConnected(stream) => {
-			new_model = {
-				..model,
-				connection: Connected(stream),
-				messages: model.messages.append("✓ Connected to server"),
-			}
+		ServerConnected(index, stream) => {
+			new_model = model
+				|> update_server(index, |server| { ..server, status: Connected(stream) })
+				|> log("✓ Connected to ${server_name_at(model, index)}")
 			{ m: new_model, sub: get_subs(new_model), effects: [] }
 		}
 
-		ServerDisconnected(_) => {
-			new_model = {
-				..model,
-				connection: Disconnected,
-				messages: model.messages.append("✗ Disconnected from server"),
-			}
+		ServerDisconnected(index, _) => {
+			# The entry is still subscribed, so the platform reconnects on the
+			# next subscription update.
+			new_model = model
+				|> update_server(index, |server| { ..server, status: Connecting })
+				|> log("✗ Disconnected from ${server_name_at(model, index)}")
 			{ m: new_model, sub: get_subs(new_model), effects: [] }
 		}
 
-		MessageReceived(_, data) => {
-			message_str = data |> List.map(|byte| byte.to_str()) |> Str.join_with(" ")
-			new_model = {
-				..model,
-				messages: model.messages.append("← Received: ${message_str}"),
-			}
+		MessageReceived(stream, data) => {
+			from = model.servers
+				.find_first(|server| is_connected_to(server, stream))
+				|> Try.map_ok(server_name)
+				|> Try.ok_or("unknown")
+			text = Str.from_utf8_lossy(data)
+			new_model = model |> log("← ${from}: ${text}")
 			{ m: new_model, sub: get_subs(new_model), effects: [] }
 		}
 
 		UserInput(Ctrl(C)) => {
 			{ m: model, sub: Subscriptions.none, effects: [Exit(0)] }
 		}
+
+		UserInput(Number(N1)) => toggle_server(model, 0)
+		UserInput(Number(N2)) => toggle_server(model, 1)
+		UserInput(Number(N3)) => toggle_server(model, 2)
+
 		UserInput(input) => {
-			# Send a message when any key is pressed (except Ctrl+C)
-			match model.connection {
-				Connected(stream) => {
-					new_count = model.message_count + 1
-					message = "Hello ${new_count.to_str()}: ${ANSI.input_to_str(input)}"
-					data = Str.to_utf8(message)
-					effects = [TcpSend({ stream, data })]
-					new_model = {
-						..model,
-						message_count: new_count,
-						messages: model.messages.append("→ Sent: ${message}"),
-					}
-					{ m: new_model, sub: get_subs(new_model), effects }
-				}
-				_ => {
-					new_model = {
-						..model,
-						messages: model.messages.append("✗ Not connected"),
-					}
-					{ m: new_model, sub: get_subs(new_model), effects: [] }
-				}
+			streams = connected_streams(model)
+			if streams.is_empty() {
+				new_model = model |> log("✗ Not connected to any server")
+				{ m: new_model, sub: get_subs(new_model), effects: [] }
+			} else {
+				new_count = model.message_count + 1
+				message = "Hello ${new_count.to_str()}: ${ANSI.input_to_str(input)}"
+				data = Str.to_utf8(message)
+				effects = streams.map(|stream| TcpSend({ stream, data }))
+				new_model = { ..model, message_count: new_count }
+					|> log("→ Sent to ${streams.len().to_str()} server(s): ${message}")
+				{ m: new_model, sub: get_subs(new_model), effects }
 			}
 		}
 	}
 }
 
+toggle_server : Model, U64 -> { m : Model, sub : Subscriptions(Event), effects : List(Effect) }
+toggle_server = |model, index| {
+	new_model = model
+		|> update_server(
+			index,
+			|server|
+				if server.enabled {
+					{ ..server, enabled: Bool.False, status: Off }
+				} else {
+					{ ..server, enabled: Bool.True, status: Connecting }
+				},
+		)
+		|> log("⇄ Toggled ${server_name_at(model, index)}")
+	{ m: new_model, sub: get_subs(new_model), effects: [] }
+}
+
+## One `tcp_connections` entry per enabled server. The index is captured in
+## the callbacks so events can be matched back to the right server.
 get_subs : Model -> Subscriptions(Event)
-get_subs = |_model| {
+get_subs = |model| {
+	tcp_connections = model.servers
+		.map_with_index(
+			|server, index|
+				if server.enabled {
+					[
+						{
+							address: server.address,
+							port: server.port,
+							on_connected: Box.box(|stream| ServerConnected(index, stream)),
+							on_disconnected: Box.box(|stream| ServerDisconnected(index, stream)),
+						},
+					]
+				} else {
+					[]
+				},
+		)
+		.join()
+
 	Subscriptions.{
 		stdin: Ok(Box.box(|input| UserInput(input))),
 		accept_tcp_connection: Err(NotSubscribed),
-		tcp_connect: Ok({
-			address: server_address,
-			port: server_port,
-			on_connected: Box.box(|stream| ServerConnected(stream)),
-			on_disconnected: Box.box(|stream| ServerDisconnected(stream)),
-		}),
+		tcp_connections,
 		tcp_receive: Ok(Box.box(|stream, data| MessageReceived(stream, data))),
 		timer: Err(NotSubscribed),
 	}
 }
 
+update_server : Model, U64, (Server -> Server) -> Model
+update_server = |model, index, fn| {
+	..model,
+	servers: model.servers.update(index, fn) |> Try.ok_or(model.servers),
+}
+
+log : Model, Str -> Model
+log = |model, message| { ..model, messages: model.messages.append(message) }
+
+is_connected_to : Server, TcpStream -> Bool
+is_connected_to = |server, stream| {
+	match server.status {
+		Connected(s) => s == stream
+		_ => Bool.False
+	}
+}
+
+connected_streams : Model -> List(TcpStream)
+connected_streams = |model| {
+	model.servers.join_map(
+		|server|
+			match server.status {
+				Connected(stream) => [stream]
+				_ => []
+			},
+	)
+}
+
+server_name : Server -> Str
+server_name = |server| "${server.address}:${server.port.to_str()}"
+
+server_name_at : Model, U64 -> Str
+server_name_at = |model, index| {
+	model.servers.get(index) |> Try.map_ok(server_name) |> Try.ok_or("?")
+}
+
 view : TerminalSettings, Model -> [RawMode(List(List(Terminal))), Nothing]
 view = |_settings, model| {
-	connection_status = match model.connection {
-		NotConnected => [Fg(Yellow), Text("⏳ Connecting..."), Reset]
-		Connected(_) => [Fg(Green), Text("✓ Connected"), Reset]
-		Disconnected => [Fg(Red), Text("✗ Disconnected"), Reset]
-	}
+	server_rows = model.servers.map_with_index(
+		|server, index| {
+			status = match server.status {
+				Connecting => [Fg(Yellow), Text("⏳ Connecting..."), Reset]
+				Connected(_) => [Fg(Green), Text("✓ Connected"), Reset]
+				Off => [Fg(BrightBlack), Text("○ Off"), Reset]
+			}
+			List.concat([Text("  [${(index + 1).to_str()}] ${server_name(server)}  ")], status)
+		},
+	)
 
 	message_rows = model.messages
 		|> List.take_last(10)
 		|> List.map(|msg| [Fg(BrightBlack), Text(msg), Reset])
 
-	header = [
-		[Bold, Fg(Cyan), Text("TCP Client"), Reset],
-		[Text("Server: ${server_address}:${server_port.to_str()}")],
-		connection_status,
-		[],
-		[Dim, Text("Messages (last 10):"), Reset],
-	]
+	header = List.concat(
+		[[Bold, Fg(Cyan), Text("TCP Client"), Reset], [Text("Servers:")]],
+		server_rows,
+	)
 
 	footer = [
 		[],
-		[Dim, Text("Press any key to send a message, Ctrl+C to exit"), Reset],
+		[Dim, Text("Any key sends a message, 1-3 toggles a server, Ctrl+C exits"), Reset],
 	]
 
-	rows = List.concat(header, message_rows)
-	rows_with_footer = List.concat(rows, footer)
+	rows = [header, [[], [Dim, Text("Messages (last 10):"), Reset]], message_rows, footer].join()
 
-	RawMode(rows_with_footer)
+	RawMode(rows)
 }

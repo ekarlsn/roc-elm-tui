@@ -89,7 +89,7 @@ active_subs : Subscriptions
 active_subs = Subscriptions.{
 	stdin: Ok(Box.box(input_to_event)),
 	accept_tcp_connection: Err(NotSubscribed),
-	tcp_connect: Err(NotSubscribed),
+	tcp_connections: [],
 	tcp_receive: Err(NotSubscribed),
 	timer: Err(NotSubscribed),
 }

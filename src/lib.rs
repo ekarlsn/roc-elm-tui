@@ -5,11 +5,12 @@
 use core::ptr::NonNull;
 use std::collections::HashMap;
 use std::ffi::{c_char, c_void};
+use std::fs::OpenOptions;
 use std::io::{Read, Write};
 use std::mem::ManuallyDrop;
 use std::os::fd::AsRawFd;
 use std::sync::{
-    atomic::{AtomicBool, Ordering},
+    atomic::{AtomicBool, AtomicU64, Ordering},
     mpsc, LazyLock,
 };
 
@@ -83,29 +84,66 @@ pub extern "C" fn roc_crashed(bytes: *const u8, len: usize) {
 }
 
 // ---------------------------------------------------------------------------
-// TCP server
+// TCP (server + client connections)
 // ---------------------------------------------------------------------------
 
-/// Events produced by listener/reader threads and consumed by the main loop.
+/// Source of unique stream ids, shared by accepted and outgoing connections.
+static NEXT_STREAM_ID: AtomicU64 = AtomicU64::new(1);
+
+fn next_stream_id() -> u64 {
+    NEXT_STREAM_ID.fetch_add(1, Ordering::Relaxed)
+}
+
+/// Identifies one entry of `Subscriptions.tcp_connections`. Repeated
+/// `address`/`port` pairs are told apart by their occurrence index.
+#[derive(Clone, PartialEq, Eq, Hash)]
+struct TcpClientKey {
+    address: String,
+    port: u16,
+    occurrence: usize,
+}
+
+/// Where a stream came from, so events can be routed to the right callbacks.
+enum TcpOrigin {
+    /// Accepted by the `accept_tcp_connection` listener.
+    Server,
+    /// Opened for a `tcp_connections` entry.
+    Client(TcpClientKey),
+}
+
+/// Events produced by listener/connector/reader threads and consumed by the main loop.
 enum TcpEvent {
-    /// A new client connected.  The `TcpStream` is a writable clone for the main thread.
-    Connected(u64, std::net::TcpStream),
-    /// A client disconnected or encountered a read error.
+    /// A connection was established. The `TcpStream` is a writable clone for
+    /// the main thread. `accepted` is true for server-side connections.
+    Connected {
+        id: u64,
+        writer: std::net::TcpStream,
+        accepted: bool,
+    },
+    /// An outgoing connection attempt failed.
+    ConnectFailed(u64),
+    /// A connection closed or encountered a read error.
     Disconnected(u64),
-    /// Bytes received from a client.
+    /// Bytes received on a connection.
     Data(u64, Vec<u8>),
 }
 
 /// TCP state owned exclusively by the main loop.
 struct TcpState {
+    event_tx: mpsc::Sender<TcpEvent>,
     event_rx: mpsc::Receiver<TcpEvent>,
     /// Read end of a Unix notification pipe — polled alongside stdin.
     notify_rx: i32,
     /// Write end of the pipe — written by TCP threads to wake the poll loop.
     /// `i32` is `Copy`, so threads capture this value directly.
     notify_tx: i32,
-    /// Writable handle per active connection, keyed by the stream id.
+    /// Writable handle per open connection, keyed by the stream id.
     writers: HashMap<u64, std::net::TcpStream>,
+    /// Origin of every stream that is connecting or connected. Streams that
+    /// are no longer wanted are removed so their late events are ignored.
+    origins: HashMap<u64, TcpOrigin>,
+    /// Stream id of the connection (pending or open) for each subscribed entry.
+    clients: HashMap<TcpClientKey, u64>,
 }
 
 impl Drop for TcpState {
@@ -122,121 +160,252 @@ fn pipe_notify(fd: i32) {
     unsafe { libc::write(fd, [0u8].as_ptr() as *const _, 1) };
 }
 
-/// Bind a TCP listener and start background threads.
-fn start_tcp_server(host: &str, port: u16) -> Option<TcpState> {
-    let (event_tx, event_rx) = mpsc::channel::<TcpEvent>();
-    let mut pipe_fds = [0i32; 2];
-    if unsafe { libc::pipe(pipe_fds.as_mut_ptr()) } != 0 {
-        return None;
+fn send_tcp_event(tx: &mpsc::Sender<TcpEvent>, notify_fd: i32, event: TcpEvent) {
+    if tx.send(event).is_ok() {
+        pipe_notify(notify_fd);
     }
-    let notify_tx = pipe_fds[1];
-
-    let addr = format!("{}:{}", host, port);
-    let listener = match std::net::TcpListener::bind(&addr) {
-        Ok(l) => l,
-        Err(e) => {
-            eprintln!("TCP server: bind error on {}: {}", addr, e);
-            return None;
-        }
-    };
-
-    // Spawn acceptor thread.
-    let tx_clone = event_tx.clone();
-    std::thread::spawn(move || {
-        let mut next_id: u64 = 1;
-        for stream in listener.incoming() {
-            match stream {
-                Ok(stream) => {
-                    let id = next_id;
-                    next_id += 1;
-                    let writer = match stream.try_clone() {
-                        Ok(w) => w,
-                        Err(_) => continue,
-                    };
-                    let _ = tx_clone.send(TcpEvent::Connected(id, writer));
-                    pipe_notify(notify_tx);
-
-                    let tx2 = tx_clone.clone();
-                    std::thread::spawn(move || {
-                        let mut buf = [0u8; 4096];
-                        loop {
-                            match (&stream).read(&mut buf) {
-                                Ok(0) | Err(_) => {
-                                    let _ = tx2.send(TcpEvent::Disconnected(id));
-                                    pipe_notify(notify_tx);
-                                    break;
-                                }
-                                Ok(n) => {
-                                    let _ = tx2.send(TcpEvent::Data(id, buf[..n].to_vec()));
-                                    pipe_notify(notify_tx);
-                                }
-                            }
-                        }
-                    });
-                }
-                Err(_) => break,
-            }
-        }
-    });
-
-    Some(TcpState {
-        event_rx,
-        notify_rx: pipe_fds[0],
-        notify_tx,
-        writers: HashMap::new(),
-    })
 }
 
-/// Connect to a TCP server and start background threads.
-fn start_tcp_client(address: &str, port: u16) -> Option<TcpState> {
-    let (event_tx, event_rx) = mpsc::channel::<TcpEvent>();
-    let mut pipe_fds = [0i32; 2];
-    if unsafe { libc::pipe(pipe_fds.as_mut_ptr()) } != 0 {
-        return None;
-    }
-    let notify_tx = pipe_fds[1];
-
-    let addr = format!("{}:{}", address, port);
-    let stream = match std::net::TcpStream::connect(&addr) {
-        Ok(s) => s,
-        Err(e) => {
-            eprintln!("TCP client: connect error to {}: {}", addr, e);
-            return None;
+/// Read from `stream` until it closes, forwarding data to the main loop.
+fn run_tcp_reader(
+    id: u64,
+    stream: std::net::TcpStream,
+    tx: mpsc::Sender<TcpEvent>,
+    notify_fd: i32,
+) {
+    let mut buf = [0u8; 4096];
+    loop {
+        match (&stream).read(&mut buf) {
+            Ok(0) | Err(_) => {
+                send_tcp_event(&tx, notify_fd, TcpEvent::Disconnected(id));
+                break;
+            }
+            Ok(n) => send_tcp_event(&tx, notify_fd, TcpEvent::Data(id, buf[..n].to_vec())),
         }
-    };
+    }
+}
 
-    let id: u64 = 1;
-    let writer = match stream.try_clone() {
-        Ok(w) => w,
-        Err(_) => return None,
-    };
+/// Compute the keys for all entries of `subs.tcp_connections`, in list order.
+fn tcp_client_keys(subs: &Subscriptions) -> Vec<TcpClientKey> {
+    let mut seen: HashMap<(String, u16), usize> = HashMap::new();
+    subs.tcp_connections
+        .as_slice()
+        .iter()
+        .map(|entry| {
+            let address = entry.address.as_str().to_owned();
+            let count = seen.entry((address.clone(), entry.port)).or_insert(0);
+            let occurrence = *count;
+            *count += 1;
+            TcpClientKey {
+                address,
+                port: entry.port,
+                occurrence,
+            }
+        })
+        .collect()
+}
 
-    let _ = event_tx.send(TcpEvent::Connected(id, writer));
-    pipe_notify(notify_tx);
+/// Element type of `Subscriptions.tcp_connections`.
+type SubscriptionsTcpConnectionsEntry = AnonStruct4399ce1c7a97b829;
 
-    std::thread::spawn(move || {
-        let mut buf = [0u8; 4096];
-        loop {
-            match (&stream).read(&mut buf) {
-                Ok(0) | Err(_) => {
-                    let _ = event_tx.send(TcpEvent::Disconnected(id));
-                    pipe_notify(notify_tx);
-                    break;
+/// Find the `tcp_connections` entry matching `key` in the current subscriptions.
+fn find_tcp_connection<'a>(
+    subs: &'a Subscriptions,
+    key: &TcpClientKey,
+) -> Option<&'a SubscriptionsTcpConnectionsEntry> {
+    tcp_client_keys(subs)
+        .iter()
+        .position(|k| k == key)
+        .and_then(|i| subs.tcp_connections.as_slice().get(i))
+}
+
+impl TcpState {
+    fn new() -> TcpState {
+        let (event_tx, event_rx) = mpsc::channel::<TcpEvent>();
+        let mut pipe_fds = [0i32; 2];
+        unsafe { libc::pipe(pipe_fds.as_mut_ptr()) };
+        TcpState {
+            event_tx,
+            event_rx,
+            notify_rx: pipe_fds[0],
+            notify_tx: pipe_fds[1],
+            writers: HashMap::new(),
+            origins: HashMap::new(),
+            clients: HashMap::new(),
+        }
+    }
+
+    /// Bind a TCP listener and start accepting connections in the background.
+    fn start_server(&self, host: &str, port: u16) {
+        let addr = format!("{}:{}", host, port);
+        let listener = match std::net::TcpListener::bind(&addr) {
+            Ok(l) => l,
+            Err(e) => {
+                eprintln!("TCP server: bind error on {}: {}", addr, e);
+                return;
+            }
+        };
+
+        let tx = self.event_tx.clone();
+        let notify_fd = self.notify_tx;
+        std::thread::spawn(move || {
+            for stream in listener.incoming() {
+                let stream = match stream {
+                    Ok(s) => s,
+                    Err(_) => break,
+                };
+                let writer = match stream.try_clone() {
+                    Ok(w) => w,
+                    Err(_) => continue,
+                };
+                let id = next_stream_id();
+                send_tcp_event(
+                    &tx,
+                    notify_fd,
+                    TcpEvent::Connected {
+                        id,
+                        writer,
+                        accepted: true,
+                    },
+                );
+                let tx2 = tx.clone();
+                std::thread::spawn(move || run_tcp_reader(id, stream, tx2, notify_fd));
+            }
+        });
+    }
+
+    /// Open connections for new `tcp_connections` entries and close
+    /// connections whose entries were removed.
+    fn sync_clients(&mut self, subs: &Subscriptions) {
+        let wanted = tcp_client_keys(subs);
+
+        let removed: Vec<TcpClientKey> = self
+            .clients
+            .keys()
+            .filter(|key| !wanted.contains(key))
+            .cloned()
+            .collect();
+        for key in removed {
+            if let Some(id) = self.clients.remove(&key) {
+                self.close(id);
+            }
+        }
+
+        for key in wanted {
+            if !self.clients.contains_key(&key) {
+                self.connect(key);
+            }
+        }
+    }
+
+    /// Start connecting to `key` in the background.
+    fn connect(&mut self, key: TcpClientKey) {
+        let id = next_stream_id();
+        let addr = format!("{}:{}", key.address, key.port);
+        self.clients.insert(key.clone(), id);
+        self.origins.insert(id, TcpOrigin::Client(key));
+
+        let tx = self.event_tx.clone();
+        let notify_fd = self.notify_tx;
+        std::thread::spawn(move || {
+            let stream = match std::net::TcpStream::connect(&addr) {
+                Ok(s) => s,
+                Err(e) => {
+                    eprintln!("TCP client: connect error to {}: {}", addr, e);
+                    send_tcp_event(&tx, notify_fd, TcpEvent::ConnectFailed(id));
+                    return;
                 }
-                Ok(n) => {
-                    let _ = event_tx.send(TcpEvent::Data(id, buf[..n].to_vec()));
-                    pipe_notify(notify_tx);
+            };
+            let writer = match stream.try_clone() {
+                Ok(w) => w,
+                Err(_) => {
+                    send_tcp_event(&tx, notify_fd, TcpEvent::ConnectFailed(id));
+                    return;
+                }
+            };
+            send_tcp_event(
+                &tx,
+                notify_fd,
+                TcpEvent::Connected {
+                    id,
+                    writer,
+                    accepted: false,
+                },
+            );
+            run_tcp_reader(id, stream, tx, notify_fd);
+        });
+    }
+
+    /// Forget stream `id` and shut its socket down. Any later events for it
+    /// are ignored.
+    fn close(&mut self, id: u64) {
+        self.origins.remove(&id);
+        if let Some(writer) = self.writers.remove(&id) {
+            let _ = writer.shutdown(std::net::Shutdown::Both);
+        }
+    }
+
+    /// Update bookkeeping for one TCP event and build the Roc event for it,
+    /// if the app is subscribed to it.
+    fn handle_event(
+        &mut self,
+        ev: TcpEvent,
+        subs: &Subscriptions,
+        roc_host: &RocHost,
+    ) -> Option<*mut c_void> {
+        match ev {
+            TcpEvent::Connected {
+                id,
+                writer,
+                accepted: true,
+            } => {
+                self.origins.insert(id, TcpOrigin::Server);
+                self.writers.insert(id, writer);
+                tcp_connected_roc_event(subs, &TcpOrigin::Server, id)
+            }
+            TcpEvent::Connected {
+                id,
+                writer,
+                accepted: false,
+            } => match self.origins.get(&id) {
+                Some(origin) => {
+                    let event = tcp_connected_roc_event(subs, origin, id);
+                    self.writers.insert(id, writer);
+                    event
+                }
+                None => {
+                    // The entry was removed while connecting.
+                    let _ = writer.shutdown(std::net::Shutdown::Both);
+                    None
+                }
+            },
+            TcpEvent::ConnectFailed(id) => {
+                if let Some(TcpOrigin::Client(key)) = self.origins.remove(&id) {
+                    if self.clients.get(&key) == Some(&id) {
+                        self.clients.remove(&key);
+                    }
+                }
+                None
+            }
+            TcpEvent::Disconnected(id) => {
+                self.writers.remove(&id);
+                let origin = self.origins.remove(&id)?;
+                if let TcpOrigin::Client(ref key) = origin {
+                    if self.clients.get(key) == Some(&id) {
+                        self.clients.remove(key);
+                    }
+                }
+                tcp_disconnected_roc_event(subs, &origin, id)
+            }
+            TcpEvent::Data(id, data) => {
+                if self.writers.contains_key(&id) {
+                    tcp_receive_roc_event(subs, id, &data, roc_host)
+                } else {
+                    None
                 }
             }
         }
-    });
-
-    Some(TcpState {
-        event_rx,
-        notify_rx: pipe_fds[0],
-        notify_tx,
-        writers: HashMap::new(),
-    })
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -508,9 +677,18 @@ pub fn rust_main(_argc: i32, _argv: *const *const c_char) -> std::io::Result<i32
     let mut current_model = result.m;
     let mut current_subs = result.sub;
 
-    // Start TCP server once, based on the init subscription.
-    // TODO: subscription changes after init are not propagated.
-    let mut tcp = init_tcp_from_subs(&current_subs);
+    // The TCP server is started once, based on the init subscription.
+    // TODO: accept_tcp_connection changes after init are not propagated.
+    let mut tcp = TcpState::new();
+    if let SubscriptionsAcceptTcpConnectionResultTag::Ok = current_subs.accept_tcp_connection.tag {
+        let p = unsafe {
+            current_subs
+                .accept_tcp_connection
+                .borrow_payload_ok_unchecked()
+        };
+        tcp.start_server(p.host.as_str(), p.port);
+    }
+    tcp.sync_clients(&current_subs);
 
     // HTTP state is always initialized; background threads are spawned on demand.
     let http = create_http_state();
@@ -557,35 +735,8 @@ pub fn rust_main(_argc: i32, _argv: *const *const c_char) -> std::io::Result<i32
         }
         current_model = update_result.m;
         current_subs = update_result.sub;
+        tcp.sync_clients(&current_subs);
     }
-}
-
-/// Read the `accept_tcp_connection` or `tcp_connect` subscription and start the server/client.
-/// Priority: accept_tcp_connection takes precedence over tcp_connect if both are present.
-fn init_tcp_from_subs(subs: &Subscriptions) -> Option<TcpState> {
-    // Try accept_tcp_connection first (server mode)
-    match subs.accept_tcp_connection.tag {
-        SubscriptionsAcceptTcpConnectionResultTag::Ok => {
-            let p = unsafe { subs.accept_tcp_connection.borrow_payload_ok_unchecked() };
-            let host = p.host.as_str().to_owned();
-            let port = p.port;
-            return start_tcp_server(&host, port);
-        }
-        SubscriptionsAcceptTcpConnectionResultTag::Err => {}
-    }
-
-    // Try tcp_connect (client mode)
-    match subs.tcp_connect.tag {
-        SubscriptionsTcpConnectResultTag::Ok => {
-            let p = unsafe { subs.tcp_connect.borrow_payload_ok_unchecked() };
-            let address = p.address.as_str().to_owned();
-            let port = p.port;
-            return start_tcp_client(&address, port);
-        }
-        SubscriptionsTcpConnectResultTag::Err => {}
-    }
-
-    None
 }
 
 // ---------------------------------------------------------------------------
@@ -595,18 +746,12 @@ fn init_tcp_from_subs(subs: &Subscriptions) -> Option<TcpState> {
 
 fn wait_for_next_event(
     subs: &Subscriptions,
-    tcp: &mut Option<TcpState>,
+    tcp: &mut TcpState,
     http: &HttpState,
     roc_host: &RocHost,
 ) -> Option<*mut c_void> {
     let has_stdin = matches!(subs.stdin.tag, SubscriptionsStdinResultTag::Ok);
-    let has_tcp = tcp.is_some();
     let has_timer = matches!(subs.timer.tag, SubscriptionsTimerResultTag::Ok);
-
-    if !has_stdin && !has_tcp && !has_timer {
-        // Still need to drain any pending HTTP responses.
-        // Fall through so we include the HTTP pipe in the poll.
-    }
 
     let stdin = std::io::stdin();
     let stdin_fd = stdin.as_raw_fd();
@@ -620,13 +765,13 @@ fn wait_for_next_event(
             revents: 0,
         });
     }
-    if let Some(ref t) = tcp {
-        poll_fds.push(libc::pollfd {
-            fd: t.notify_rx,
-            events: libc::POLLIN,
-            revents: 0,
-        });
-    }
+    // The TCP pipe is always polled: client connections may be pending even
+    // without an active server.
+    poll_fds.push(libc::pollfd {
+        fd: tcp.notify_rx,
+        events: libc::POLLIN,
+        revents: 0,
+    });
     // HTTP pipe is always polled so completed requests can be delivered even
     // when no other subscriptions are active.
     poll_fds.push(libc::pollfd {
@@ -636,11 +781,7 @@ fn wait_for_next_event(
     });
 
     let tcp_fd_idx = if has_stdin { 1 } else { 0 };
-    let http_fd_idx = tcp_fd_idx + if has_tcp { 1 } else { 0 };
-
-    if poll_fds.is_empty() {
-        return None;
-    }
+    let http_fd_idx = tcp_fd_idx + 1;
 
     loop {
         // Check if timer has fired
@@ -680,30 +821,16 @@ fn wait_for_next_event(
         }
 
         // --- TCP notification pipe ---
-        if has_tcp
-            && poll_fds
-                .get(tcp_fd_idx)
-                .map_or(false, |f| f.revents & libc::POLLIN != 0)
+        if poll_fds
+            .get(tcp_fd_idx)
+            .map_or(false, |f| f.revents & libc::POLLIN != 0)
         {
-            let tcp_state = tcp.as_mut().unwrap();
-
             // Drain exactly one notification byte.
             let mut byte = [0u8; 1];
-            unsafe { libc::read(tcp_state.notify_rx, byte.as_mut_ptr() as _, 1) };
+            unsafe { libc::read(tcp.notify_rx, byte.as_mut_ptr() as _, 1) };
 
-            if let Ok(ev) = tcp_state.event_rx.try_recv() {
-                let roc_event = match ev {
-                    TcpEvent::Connected(id, writer) => {
-                        tcp_state.writers.insert(id, writer);
-                        tcp_connected_roc_event(subs, id)
-                    }
-                    TcpEvent::Disconnected(id) => {
-                        tcp_state.writers.remove(&id);
-                        tcp_disconnected_roc_event(subs, id)
-                    }
-                    TcpEvent::Data(id, data) => tcp_receive_roc_event(subs, id, &data, roc_host),
-                };
-                if let Some(event) = roc_event {
+            if let Ok(ev) = tcp.event_rx.try_recv() {
+                if let Some(event) = tcp.handle_event(ev, subs, roc_host) {
                     return Some(event);
                 }
             }
@@ -755,48 +882,44 @@ fn wait_for_next_event(
     }
 }
 
-fn tcp_connected_roc_event(subs: &Subscriptions, id: u64) -> Option<*mut c_void> {
-    // Try accept_tcp_connection first (server mode)
-    match subs.accept_tcp_connection.tag {
-        SubscriptionsAcceptTcpConnectionResultTag::Ok => {
-            let p = unsafe { subs.accept_tcp_connection.borrow_payload_ok_unchecked() };
-            return Some(unsafe { make_event_from_tcp_connected(p.on_connected, id) });
+fn tcp_connected_roc_event(
+    subs: &Subscriptions,
+    origin: &TcpOrigin,
+    id: u64,
+) -> Option<*mut c_void> {
+    match origin {
+        TcpOrigin::Server => match subs.accept_tcp_connection.tag {
+            SubscriptionsAcceptTcpConnectionResultTag::Ok => {
+                let p = unsafe { subs.accept_tcp_connection.borrow_payload_ok_unchecked() };
+                Some(unsafe { make_event_from_tcp_connected(p.on_connected, id) })
+            }
+            SubscriptionsAcceptTcpConnectionResultTag::Err => None,
+        },
+        TcpOrigin::Client(key) => {
+            let p = find_tcp_connection(subs, key)?;
+            Some(unsafe { make_event_from_tcp_connected(p.on_connected, id) })
         }
-        SubscriptionsAcceptTcpConnectionResultTag::Err => {}
     }
-
-    // Try tcp_connect (client mode)
-    match subs.tcp_connect.tag {
-        SubscriptionsTcpConnectResultTag::Ok => {
-            let p = unsafe { subs.tcp_connect.borrow_payload_ok_unchecked() };
-            return Some(unsafe { make_event_from_tcp_connected(p.on_connected, id) });
-        }
-        SubscriptionsTcpConnectResultTag::Err => {}
-    }
-
-    None
 }
 
-fn tcp_disconnected_roc_event(subs: &Subscriptions, id: u64) -> Option<*mut c_void> {
-    // Try accept_tcp_connection first (server mode)
-    match subs.accept_tcp_connection.tag {
-        SubscriptionsAcceptTcpConnectionResultTag::Ok => {
-            let p = unsafe { subs.accept_tcp_connection.borrow_payload_ok_unchecked() };
-            return Some(unsafe { make_event_from_tcp_disconnected(p.on_disconnected, id) });
+fn tcp_disconnected_roc_event(
+    subs: &Subscriptions,
+    origin: &TcpOrigin,
+    id: u64,
+) -> Option<*mut c_void> {
+    match origin {
+        TcpOrigin::Server => match subs.accept_tcp_connection.tag {
+            SubscriptionsAcceptTcpConnectionResultTag::Ok => {
+                let p = unsafe { subs.accept_tcp_connection.borrow_payload_ok_unchecked() };
+                Some(unsafe { make_event_from_tcp_disconnected(p.on_disconnected, id) })
+            }
+            SubscriptionsAcceptTcpConnectionResultTag::Err => None,
+        },
+        TcpOrigin::Client(key) => {
+            let p = find_tcp_connection(subs, key)?;
+            Some(unsafe { make_event_from_tcp_disconnected(p.on_disconnected, id) })
         }
-        SubscriptionsAcceptTcpConnectionResultTag::Err => {}
     }
-
-    // Try tcp_connect (client mode)
-    match subs.tcp_connect.tag {
-        SubscriptionsTcpConnectResultTag::Ok => {
-            let p = unsafe { subs.tcp_connect.borrow_payload_ok_unchecked() };
-            return Some(unsafe { make_event_from_tcp_disconnected(p.on_disconnected, id) });
-        }
-        SubscriptionsTcpConnectResultTag::Err => {}
-    }
-
-    None
 }
 
 fn tcp_receive_roc_event(
@@ -835,10 +958,21 @@ fn cleanup_terminal(stdout: &mut std::io::Stdout) {
     let _ = stdout.execute(terminal::LeaveAlternateScreen);
 }
 
+/// Write `content` to `filename`, creating the file if needed.
+fn write_to_file(filename: &str, content: &str, mode: AppendOrTruncate) -> std::io::Result<()> {
+    let mut options = OpenOptions::new();
+    options.create(true);
+    match mode {
+        AppendOrTruncate::Append => options.append(true),
+        AppendOrTruncate::Truncate => options.write(true).truncate(true),
+    };
+    options.open(filename)?.write_all(content.as_bytes())
+}
+
 /// Process effects. Returns `Some(exit_code)` if an `Exit` effect was encountered.
 fn handle_effects(
     effects: &[Effect],
-    tcp: &mut Option<TcpState>,
+    tcp: &mut TcpState,
     http: &HttpState,
     roc_host: &RocHost,
 ) -> Option<u16> {
@@ -852,25 +986,22 @@ fn handle_effects(
                 println!("Print: {}", text.as_str());
             }
             EffectTag::WriteToFile => {
-                let p = unsafe { effect.payload.write_to_file };
-                println!(
-                    "WriteToFile: filename={} content={}",
-                    p.filename.as_str(),
-                    p.content.as_str()
-                );
+                let p = unsafe { effect.borrow_payload_write_to_file_unchecked() };
+                let filename = p.filename.as_str();
+                if let Err(e) = write_to_file(filename, p.content.as_str(), p.mode) {
+                    eprintln!("WriteToFile: error writing {}: {}", filename, e);
+                }
             }
             EffectTag::TcpSend => {
                 let payload = unsafe { effect.borrow_payload_tcp_send_unchecked() };
                 let stream_id = payload.stream.id;
 
-                if let Some(ref mut tcp_state) = tcp {
-                    if let Some(writer) = tcp_state.writers.get_mut(&stream_id) {
-                        if let Err(e) = writer.write_all(payload.data.as_slice()) {
-                            eprintln!("TCP: send error (id={}): {}", stream_id, e);
-                            // The reader thread will also send a Disconnected event,
-                            // but remove here too to stop further failed writes.
-                            tcp_state.writers.remove(&stream_id);
-                        }
+                if let Some(writer) = tcp.writers.get_mut(&stream_id) {
+                    if let Err(e) = writer.write_all(payload.data.as_slice()) {
+                        eprintln!("TCP: send error (id={}): {}", stream_id, e);
+                        // The reader thread will also send a Disconnected event,
+                        // but remove here too to stop further failed writes.
+                        tcp.writers.remove(&stream_id);
                     }
                 }
 

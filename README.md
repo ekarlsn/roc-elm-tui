@@ -11,13 +11,13 @@ Applications follow the [Elm Architecture](https://guide.elm-lang.org/architectu
 
 ## Supported targets
 
-| Roc target | Operating system | Architecture |
-| --- | --- | --- |
-| `x64mac` | macOS | x86-64 |
-| `arm64mac` | macOS | ARM64 |
-| `x64musl` | Linux (musl) | x86-64 |
-| `arm64musl` | Linux (musl) | ARM64 |
-| `x64win` | Windows | x86-64 |
+| Roc target  | Operating system | Architecture |
+| ----------- | ---------------- | ------------ |
+| `x64mac`    | macOS            | x86-64       |
+| `arm64mac`  | macOS            | ARM64        |
+| `x64musl`   | Linux (musl)     | x86-64       |
+| `arm64musl` | Linux (musl)     | ARM64        |
+| `x64win`    | Windows          | x86-64       |
 
 ## Application structure
 
@@ -29,43 +29,44 @@ app [Model, Event, application] { pf: platform "...", ... }
 application = { init, update, view }
 ```
 
-| Function | Signature |
-| --- | --- |
-| `init` | `Context, List(Str) -> { m : Model, sub : Subscriptions(Event), effects : List(Effect) }` |
+| Function | Signature                                                                                    |
+| -------- | -------------------------------------------------------------------------------------------- |
+| `init`   | `Context, List(Str) -> { m : Model, sub : Subscriptions(Event), effects : List(Effect) }`    |
 | `update` | `Context, Model, Event -> { m : Model, sub : Subscriptions(Event), effects : List(Effect) }` |
-| `view` | `TerminalSettings, Model -> [RawMode(List(List(Terminal))), Nothing]` |
+| `view`   | `TerminalSettings, Model -> [RawMode(List(List(Terminal))), Nothing]`                        |
 
 Returning `Subscriptions.none` from `update` exits the application cleanly.
 
 ### Subscriptions
 
-| Subscription | Description |
-| --- | --- |
-| `stdin` | Keyboard input, parsed as `ANSI.Input` |
-| `accept_tcp_connection` | TCP server: accept incoming connections on a host/port |
-| `tcp_connect` | TCP client: connect to a remote server |
-| `tcp_receive` | Receive bytes from a connected TCP stream |
-| `timer` | One-shot timer firing at a given nanosecond timestamp |
+| Subscription            | Description                                                    |
+| ----------------------- | -------------------------------------------------------------- |
+| `stdin`                 | Keyboard input, parsed as `ANSI.Input`                         |
+| `accept_tcp_connection` | TCP server: accept incoming connections on a host/port         |
+| `tcp_connections`       | TCP client: list of remote servers to keep connections open to |
+| `tcp_receive`           | Receive bytes from a connected TCP stream                      |
+| `timer`                 | One-shot timer firing at a given nanosecond timestamp          |
 
 ### Effects
 
-| Effect | Description |
-| --- | --- |
-| `Print(Str)` | Write a string to stdout |
-| `WriteToFile({ filename, content })` | Write a string to a file |
-| `TcpSend({ stream, data })` | Send bytes over a TCP stream |
-| `Exit(U16)` | Exit the application with an exit code |
+| Effect                                     | Description                                                            |
+| ------------------------------------------ | ---------------------------------------------------------------------- |
+| `Print(Str)`                               | Write a string to stdout                                               |
+| `WriteToFile({ filename, content, mode })` | Write a string to a file; `mode` is `Truncate` (overwrite) or `Append` |
+| `TcpSend({ stream, data })`                | Send bytes over a TCP stream                                           |
+| `Exit(U16)`                                | Exit the application with an exit code                                 |
 
 ## Examples
 
 The [examples](examples/) directory contains runnable apps:
 
-| File | Description |
-| --- | --- |
-| `elm-example.roc` | Minimal counter — keyboard input updates a cursor-highlighted list |
-| `timer-example.roc` | Fires a timer every 5 seconds and displays the count |
-| `tcp-echo-server.roc` | TCP server that echoes received bytes back to all connected clients |
-| `tcp-client.roc` | TCP client that sends messages on keypress and displays replies |
+| File                     | Description                                                                                   |
+| ------------------------ | --------------------------------------------------------------------------------------------- |
+| `elm-example.roc`        | Minimal counter — keyboard input updates a cursor-highlighted list                            |
+| `timer-example.roc`      | Fires a timer every 5 seconds and displays the count                                          |
+| `tcp-echo-server.roc`    | TCP server that echoes received bytes back to all connected clients                           |
+| `tcp-client.roc`         | TCP client that connects to multiple servers, sends messages on keypress and displays replies |
+| `write-file-example.roc` | Writes keypresses to a file using `Append` and `Truncate` modes                               |
 
 Build the platform first (see [CONTRIBUTING.md](CONTRIBUTING.md)), then run an example:
 

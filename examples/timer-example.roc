@@ -34,7 +34,7 @@ init = |_env, ctx, _args| {
 		sub: Subscriptions.{
 			stdin: Ok(Box.box(input_to_event)),
 			accept_tcp_connection: Err(NotSubscribed),
-			tcp_connect: Err(NotSubscribed),
+			tcp_connections: [],
 			tcp_receive: Err(NotSubscribed),
 			timer: Ok({
 				fire_at: ctx.now_nanos + 5_000_000_000,
@@ -60,7 +60,7 @@ update = |ctx, model, event| {
 		sub: Subscriptions.{
 			stdin: Ok(Box.box(input_to_event)),
 			accept_tcp_connection: Err(NotSubscribed),
-			tcp_connect: Err(NotSubscribed),
+			tcp_connections: [],
 			tcp_receive: Err(NotSubscribed),
 			# Re-subscribe to the timer for it to fire again
 			timer: Ok({ fire_at: new_model.timer, on_fire: Box.box(TimerFired) }),
