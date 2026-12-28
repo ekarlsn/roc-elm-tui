@@ -20,7 +20,7 @@ except ImportError:
 ROOT = Path(__file__).resolve().parents[1]
 TARGETS = {
     "x64mac": "x86_64-apple-darwin",
-    "arm64mac": "aarch64-apple-darwin",
+
     "x64musl": "x86_64-unknown-linux-musl",
     "arm64musl": "aarch64-unknown-linux-musl",
 }
@@ -78,8 +78,6 @@ def detect_native_target() -> str:
     if system == "Windows" and machine in {"amd64", "x86_64"}:
         return "x64win"
     if system == "Darwin":
-        if machine in {"arm64", "aarch64"}:
-            return "arm64mac"
         if machine in {"x86_64", "amd64"}:
             return "x64mac"
     if system == "Linux":
@@ -154,7 +152,7 @@ def copy_unix_host(target_name: str, rust_target: str, *, native: bool) -> None:
     environment = pic_build_env(musl_build_env(rust_target))
     cflags_key = "CFLAGS_" + rust_target.replace("-", "_")
     environment[cflags_key] = environment.get(cflags_key, "") + " -fPIC"
-    if native and target_name in {"x64mac", "arm64mac"}:
+    if native and target_name == "x64mac":
         run("cargo", "build", "--locked", "--release", "--lib", env=environment)
         source = ROOT / "target" / "release" / "libhost.a"
     else:

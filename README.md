@@ -11,13 +11,13 @@ Applications follow the [Elm Architecture](https://guide.elm-lang.org/architectu
 
 ## Supported targets
 
-| Roc target  | Operating system | Architecture |
-| ----------- | ---------------- | ------------ |
-| `x64mac`    | macOS            | x86-64       |
-| `arm64mac`  | macOS            | ARM64        |
-| `x64musl`   | Linux (musl)     | x86-64       |
-| `arm64musl` | Linux (musl)     | ARM64        |
-| `x64win`    | Windows          | x86-64       |
+| Roc target | Operating system | Architecture |
+| ---------- | ---------------- | ------------ |
+| `x64mac`   | macOS            | x86-64       |
+
+| `x64musl` | Linux (musl) | x86-64 |
+| `arm64musl` | Linux (musl) | ARM64 |
+| `x64win` | Windows | x86-64 |
 
 ## Application structure
 
@@ -49,14 +49,14 @@ Returning `Subscriptions.none` from `update` exits the application cleanly.
 
 ### Effects
 
-| Effect                                     | Description                                                         |
-| ------------------------------------------ | ------------------------------------------------------------------- |
-| `Print(Str)`                               | Write a string to stdout                                            |
-| `WriteToFile({ filename, content, mode })` | Write bytes to a file; `mode` is `Truncate` (overwrite) or `Append` |
-| `ReadFile({ filename, on_result })`        | Read a file's bytes; use `File.read` to build it                    |
+| Effect                                     | Description                                                                                                |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `Print(Str)`                               | Write a string to stdout                                                                                   |
+| `WriteToFile({ filename, content, mode })` | Write bytes to a file; `mode` is `Truncate` (overwrite) or `Append`                                        |
+| `ReadFile({ filename, on_result })`        | Read a file's bytes; use `File.read` to build it                                                           |
 | `ListFiles({ path, mode, on_result })`     | List a directory; `mode` is `Shallow` or `Recursive` (never follows symlinks); use `File.list` to build it |
-| `TcpSend({ stream, data })`                | Send bytes over a TCP stream                                        |
-| `Exit(U16)`                                | Exit the application with an exit code                              |
+| `TcpSend({ stream, data })`                | Send bytes over a TCP stream                                                                               |
+| `Exit(U16)`                                | Exit the application with an exit code                                                                     |
 
 ## Examples
 

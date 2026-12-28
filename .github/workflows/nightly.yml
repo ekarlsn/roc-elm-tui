@@ -36,8 +36,7 @@ jobs:
         include:
           - target: x64mac
             os: macos-26-intel
-          - target: arm64mac
-            os: macos-26
+
           - target: x64musl
             os: ubuntu-24.04
           - target: arm64musl
