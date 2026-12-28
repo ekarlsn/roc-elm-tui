@@ -114,6 +114,18 @@ jobs:
             python3 scripts/linker_inputs.py --directory platform/targets/$target fetch --target $target
           done
 
+      # roc bundle fails if main.roc declares a target with no files. Targets
+      # that weren't built (e.g. arm64mac, or a macOS runner that was
+      # unavailable) are removed from the CI checkout's main.roc only.
+      - name: Drop targets without host artifacts
+        run: |
+          for target in x64mac arm64mac x64musl arm64musl; do
+            if [ ! -d "platform/targets/$target" ]; then
+              echo "No artifacts for $target; removing it from platform/main.roc"
+              sed -i "/^[[:space:]]*$target:/d" platform/main.roc
+            fi
+          done
+
       - name: Bundle platform
         run: |
           mkdir -p dist
