@@ -5,22 +5,22 @@ import argparse
 import hashlib
 import os
 import platform
-import shutil
 import shlex
+import shutil
 import subprocess
 from pathlib import Path
 
 try:
-    from . import windows_runtime, linker_inputs
+    from . import linker_inputs, windows_runtime
 except ImportError:
-    import windows_runtime
     import linker_inputs
+    import windows_runtime
 
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGETS = {
     "x64mac": "x86_64-apple-darwin",
-
+    "arm64mac": "aarch64-apple-darwin",
     "x64musl": "x86_64-unknown-linux-musl",
     "arm64musl": "aarch64-unknown-linux-musl",
 }
@@ -46,9 +46,18 @@ def find_llvm_strip() -> Path:
     if executable:
         return Path(executable)
 
-    sysroot = Path(subprocess.check_output(["rustc", "--print", "sysroot"], text=True).strip())
+    sysroot = Path(
+        subprocess.check_output(["rustc", "--print", "sysroot"], text=True).strip()
+    )
     suffix = ".exe" if platform.system() == "Windows" else ""
-    executable = sysroot / "lib" / "rustlib" / rust_host_target() / "bin" / ("llvm-strip" + suffix)
+    executable = (
+        sysroot
+        / "lib"
+        / "rustlib"
+        / rust_host_target()
+        / "bin"
+        / ("llvm-strip" + suffix)
+    )
     if executable.is_file():
         return executable
 
@@ -78,6 +87,8 @@ def detect_native_target() -> str:
     if system == "Windows" and machine in {"amd64", "x86_64"}:
         return "x64win"
     if system == "Darwin":
+        if machine in {"arm64", "aarch64"}:
+            return "arm64mac"
         if machine in {"x86_64", "amd64"}:
             return "x64mac"
     if system == "Linux":
@@ -140,7 +151,9 @@ def pic_build_env(env: dict[str, str]) -> dict[str, str]:
     existing = env.get("CARGO_ENCODED_RUSTFLAGS")
     if existing is None:
         existing = "\x1f".join(shlex.split(env.get("RUSTFLAGS", "")))
-    env["CARGO_ENCODED_RUSTFLAGS"] = existing + ("\x1f" if existing else "") + "-Crelocation-model=pic"
+    env["CARGO_ENCODED_RUSTFLAGS"] = (
+        existing + ("\x1f" if existing else "") + "-Crelocation-model=pic"
+    )
     return env
 
 
@@ -152,7 +165,7 @@ def copy_unix_host(target_name: str, rust_target: str, *, native: bool) -> None:
     environment = pic_build_env(musl_build_env(rust_target))
     cflags_key = "CFLAGS_" + rust_target.replace("-", "_")
     environment[cflags_key] = environment.get(cflags_key, "") + " -fPIC"
-    if native and target_name == "x64mac":
+    if native and target_name in {"x64mac", "arm64mac"}:
         run("cargo", "build", "--locked", "--release", "--lib", env=environment)
         source = ROOT / "target" / "release" / "libhost.a"
     else:
@@ -187,8 +200,13 @@ def windows_compiler(zig: str) -> str:
     # environment. Snapshot both adapters under an identity that changes with
     # the selected compiler. Cached ring/SQLite builds then rerun automatically.
     adapters = [ROOT / "ci" / name for name in ("zig-msvc-cc.cmd", "zig-msvc-cc.py")]
-    identity = "\n".join([zig, windows_runtime.digest(Path(zig)),
-                          *(windows_runtime.digest(p) for p in adapters)])
+    identity = "\n".join(
+        [
+            zig,
+            windows_runtime.digest(Path(zig)),
+            *(windows_runtime.digest(p) for p in adapters),
+        ]
+    )
     fingerprint = hashlib.sha256(identity.encode()).hexdigest()
     directory = ROOT / "target" / "windows-compiler" / fingerprint
     directory.mkdir(parents=True, exist_ok=True)
@@ -213,7 +231,9 @@ def windows_build_env() -> tuple[dict[str, str], str]:
     existing = env.get("CARGO_ENCODED_RUSTFLAGS")
     if existing is None:
         existing = "\x1f".join(env.get("RUSTFLAGS", "").split())
-    env["CARGO_ENCODED_RUSTFLAGS"] = existing + ("\x1f" if existing else "") + "-Ctarget-feature=-crt-static"
+    env["CARGO_ENCODED_RUSTFLAGS"] = (
+        existing + ("\x1f" if existing else "") + "-Ctarget-feature=-crt-static"
+    )
     return env, compiler
 
 
@@ -221,12 +241,22 @@ def build_windows() -> None:
     print(f"Building for x64win ({WINDOWS_TARGET})...")
     install_rust_target(WINDOWS_TARGET, required=True)
     env, compiler = windows_build_env()
-    build_command = ["cargo", "build", "--locked", "--release", "--lib", "--target", WINDOWS_TARGET]
+    build_command = [
+        "cargo",
+        "build",
+        "--locked",
+        "--release",
+        "--lib",
+        "--target",
+        WINDOWS_TARGET,
+    ]
     run(*build_command, env=env)
 
     output_dir = ROOT / "platform" / "targets" / "x64win"
     linker_inputs.restore("x64win", output_dir)
-    shutil.copyfile(output_dir / "PROVENANCE.json", output_dir / "RUNTIME_PROVENANCE.json")
+    shutil.copyfile(
+        output_dir / "PROVENANCE.json", output_dir / "RUNTIME_PROVENANCE.json"
+    )
     host_destination = output_dir / "host.lib"
     shutil.copy2(
         ROOT / "target" / WINDOWS_TARGET / "release" / "host.lib",
@@ -234,14 +264,21 @@ def build_windows() -> None:
     )
     print(f"  -> {host_destination.relative_to(ROOT)}")
 
-    windows_runtime.record_host(output_dir, [build_command], {
-        "c_compiler": "zig cc\n" + subprocess.check_output(
-            [env["ZIG"], "cc", "-target", "x86_64-windows-msvc", "--version"], text=True).strip(),
-        "zig_executable_sha256": windows_runtime.digest(Path(env["ZIG"])),
-        "c_runtime_flags": "-fms-runtime-lib=dll",
-        "rust_flags": env["CARGO_ENCODED_RUSTFLAGS"],
-        "c_compiler_env": "CC_x86_64_pc_windows_msvc=" + compiler,
-    })
+    windows_runtime.record_host(
+        output_dir,
+        [build_command],
+        {
+            "c_compiler": "zig cc\n"
+            + subprocess.check_output(
+                [env["ZIG"], "cc", "-target", "x86_64-windows-msvc", "--version"],
+                text=True,
+            ).strip(),
+            "zig_executable_sha256": windows_runtime.digest(Path(env["ZIG"])),
+            "c_runtime_flags": "-fms-runtime-lib=dll",
+            "rust_flags": env["CARGO_ENCODED_RUSTFLAGS"],
+            "c_compiler_env": "CC_x86_64_pc_windows_msvc=" + compiler,
+        },
+    )
 
 
 def main() -> None:

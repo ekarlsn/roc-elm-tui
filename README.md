@@ -14,6 +14,7 @@ Applications follow the [Elm Architecture](https://guide.elm-lang.org/architectu
 | Roc target | Operating system | Architecture |
 | ---------- | ---------------- | ------------ |
 | `x64mac`   | macOS            | x86-64       |
+| `arm64mac` | macOS            | ARM64        |
 
 | `x64musl` | Linux (musl) | x86-64 |
 | `arm64musl` | Linux (musl) | ARM64 |
